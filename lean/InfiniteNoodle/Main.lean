@@ -1,4 +1,5 @@
 import InfiniteNoodle.Bootstrap
+import InfiniteNoodle.CKST
 import InfiniteNoodle.Limits
 import InfiniteNoodle.ParityComparison
 import InfiniteNoodle.UpperBound
@@ -7,16 +8,14 @@ import InfiniteNoodle.LowerBound
 /-!
 # Main Theorems: Absence of Infinite Paths in the Infinite Noodle (`Theorem 1.1`) & Annulus Limit (`Corollary 1.4`)
 
-This module assembles all components of the parity proof with **zero `sorry`** and
-**only** Curien--Kozma--Sidoravicius--Tournier (2019) Theorem 1 (`ckst_at_most_one`)
-as a single external axiom:
+This module assembles the parity proof, including the uniqueness theorem
+proved in `InfiniteNoodle.CKST`. It uses only the standard Lean axioms.
 1. `proposition_1_3` (`ParityComparison noodleMeasure noodleMeasure (EInf 0) (EInf 1)`):
    combines `Proposition 3.1` (`ParityComparison.lean`), `Proposition 4.1` (`UpperBound.lean`),
    `Proposition 5.1` (`LowerBound.lean`), `tendsto_ZN` (`Asymptotics.lean`), and the iterated
    limits engine (`Limits.lean`).
 2. `ends_one_ae`: almost surely `EInf 1 ω = 1` (the odd defect model `G₁` has a unique end).
-3. `theorem_1_1`: almost surely `EInf 0 ω = 0` (every connected component of the infinite noodle
-   `G₀` is a finite cycle, i.e., `npaths(G₀) = 0` a.s.).
+3. `theorem_1_1` and `npaths_zero_ae`: almost surely `EInf 0 ω = 0` and `npaths ω = 0`.
 4. `corollary_1_4`: for every fixed lower port count `r ≥ 1`, under the uniform annulus law
    `ℙ_{2m + r, r}`, the probability that `M = r % 2` tends to `1` as `m → ∞`.
 -/
@@ -152,6 +151,12 @@ theorem ends_one_ae : ∀ᵐ ω ∂noodleMeasure, EInf 1 ω = 1 :=
 Almost surely `E₀ = 0`, i.e., every connected component of the infinite noodle `G₀` is a finite cycle. -/
 theorem theorem_1_1 : ∀ᵐ ω ∂noodleMeasure, EInf 0 ω = 0 :=
   ends_even_eq_zero_ae ckst_at_most_one E1_odd_ae proposition_1_3
+
+/-- The absence theorem in the notation of CKST, resolving their dichotomy. -/
+theorem npaths_zero_ae : ∀ᵐ ω ∂noodleMeasure, npaths ω = 0 := by
+  filter_upwards [CKST.good_ae, theorem_1_1] with ω hw h
+  rw [EInf_zero_eq_twice_npaths hw] at h
+  exact (mul_eq_zero.mp h).resolve_right (by norm_num)
 
 /-- Exact finite-annulus probability `ℙ_{N, r}(M = k)` under the uniform law on `negPairsWithR N r`. -/
 noncomputable def annulusProbEq (N r k : ℕ) : ℝ := by

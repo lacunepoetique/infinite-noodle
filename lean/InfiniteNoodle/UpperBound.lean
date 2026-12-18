@@ -63,47 +63,6 @@ lemma card_dyckWords_eq_catalan (b : ℕ) : (dyckWords b).card = catalan b := by
 lemma wordSum_cons (b : Bool) (l : List Bool) : wordSum (b :: l) = signVal b + wordSum l := by
   unfold wordSum; simp
 
-lemma isDyck_nil : isDyck [] := by
-  refine ⟨fun t ht => ?_, by simp [wordSum]⟩
-  simp only [List.length_nil] at ht
-  have : t = 0 := by omega
-  subst this; simp [wordSum]
-
-lemma isDyck_append {u v : List Bool} (hu : isDyck u) (hv : isDyck v) :
-    isDyck (u ++ v) := by
-  refine ⟨fun t ht => ?_, by rw [wordSum_append, hu.2, hv.2]; ring⟩
-  by_cases hle : t ≤ u.length
-  · rw [List.take_append_of_le_length hle]; exact hu.1 t hle
-  · rw [List.take_append, List.take_of_length_le (by omega), wordSum_append, hu.2, zero_add]
-    exact hv.1 (t - u.length) (by rw [List.length_append] at ht; omega)
-
-lemma isDyck_wrap {u : List Bool} (hu : isDyck u) :
-    isDyck (true :: (u ++ [false])) := by
-  refine ⟨fun t ht => ?_, ?_⟩
-  · cases t with
-    | zero => simp [wordSum]
-    | succ k =>
-      rw [List.take_succ_cons]
-      have hcons : wordSum (true :: (u ++ [false]).take k) = 1 + wordSum ((u ++ [false]).take k) := by
-        have h : true :: (u ++ [false]).take k = [true] ++ (u ++ [false]).take k := rfl
-        rw [h, wordSum_append]; simp [wordSum, signVal]
-      rw [hcons]
-      by_cases hk : k ≤ u.length
-      · rw [List.take_append_of_le_length hk]
-        have := hu.1 k hk; omega
-      · have hkeq : k = u.length + 1 := by
-          simp only [List.length_cons, List.length_append, List.length_nil] at ht; omega
-        subst hkeq
-        rw [List.take_of_length_le (by simp), wordSum_append, hu.2]
-        simp [wordSum, signVal]
-  · rw [show true :: (u ++ [false]) = [true] ++ u ++ [false] by simp,
-        wordSum_append, wordSum_append, hu.2]
-    simp [wordSum, signVal]
-
-lemma isDyck_even_length {w : List Bool} (hw : isDyck w) : w.length % 2 = 0 := by
-  have h := wordSum_eq_two_mul_countTrue_sub w
-  rw [hw.2] at h; omega
-
 /-- A noncrossing perfect matching on `Fin m`: fixed-point-free involution with no crossing arcs. -/
 structure NCMatch (m : ℕ) where
   perm : Equiv.Perm (Fin m)
@@ -2061,30 +2020,6 @@ lemma embedFin_injOn {N K : ℕ} [NeZero N] (hNK : 2 * K + 1 < N) :
   · rw [embedFin_neg (by omega) (by omega), embedFin_nonneg hy0 (by omega)] at hv; omega
   · rw [embedFin_neg (by omega) (by omega), embedFin_neg (by omega) (by omega)] at hv; omega
 
-/-- Alternating word `[true, false, true, false, ...]` of length `2 * m` is Dyck. -/
-lemma isDyck_alternating (m : ℕ) :
-    isDyck (List.ofFn (fun i : Fin (2 * m) => decide (i.1 % 2 = 0))) := by
-  induction m with
-  | zero => exact ⟨fun t ht => by simp at ht; subst ht; simp [wordSum], rfl⟩
-  | succ m ih =>
-    have heq : List.ofFn (fun i : Fin (2 * (m + 1)) => decide (i.1 % 2 = 0)) =
-        List.ofFn (fun i : Fin (2 * m) => decide (i.1 % 2 = 0)) ++ [true, false] := by
-      apply List.ext_getElem
-      · simp
-      · intro i hi1 hi2
-        simp only [List.getElem_ofFn]
-        rw [List.getElem_append]
-        by_cases hlt : i < 2 * m
-        · simp [hlt]
-        · have hcase : i = 2 * m ∨ i = 2 * m + 1 := by simp at hi1; omega
-          rcases hcase with rfl | rfl
-          · simp [show (2 * m) % 2 = 0 by omega]
-          · simp [show (2 * m + 1) % 2 = 1 by omega]
-    rw [heq]
-    have hnil : isDyck ([] : List Bool) := ⟨fun t ht => by simp at ht; subst ht; simp [wordSum], rfl⟩
-    have h2 : isDyck [true, false] := isDyck_wrap hnil
-    exact isDyck_append ih h2
-
 /-- If `s ∈ goodLine` has `u < v` and `lineMatch s u = v`, then `subword s u (v + 1)` is Dyck,
 and its `matchOfDyck` agrees with `lineMatch s` on EVERY `i : Fin (v + 1 - u).toNat`! -/
 lemma lineMatch_eq_matchOfDyck {s : ℤ → Bool} (hs : s ∈ goodLine) {u v : ℤ}
@@ -2097,25 +2032,7 @@ lemma lineMatch_eq_matchOfDyck {s : ℤ → Bool} (hs : s ∈ goodLine) {u v : �
           u + (((matchOfDyck w (subword_length s u (v + 1)) hw).perm i).1 : ℤ) := by
   intro w L
   have hsp := (lineMatch_eq_iff_of_lt hs huv).mp hlm
-  have hw_split : w = true :: (subword s (u + 1) v ++ [false]) := by
-    apply List.ext_getElem
-    · simp [w, subword]; omega
-    · intro i hi1 hi2
-      rw [subword_length] at hi1
-      cases i with
-      | zero => simp [w, subword, hsp.1]
-      | succ j =>
-        simp only [w, subword, List.getElem_ofFn, List.getElem_cons_succ, List.getElem_append]
-        by_cases hlt : j < (v - (u + 1)).toNat
-        · simp only [List.length_ofFn, hlt, dite_true, List.getElem_ofFn]; congr 1; omega
-        · have hjeq : j = (v - (u + 1)).toNat := by omega
-          subst hjeq
-          have hnot : ¬ (v - (u + 1)).toNat < (List.ofFn (fun i : Fin (v - (u + 1)).toNat => s (u + 1 + (i.1 : ℤ)))).length := by
-            simp
-          rw [dif_neg hnot]
-          have hidx : u + (((v - (u + 1)).toNat + 1 : ℕ) : ℤ) = v := by omega
-          rw [hidx]; simpa using hsp.2.1
-  have hw : isDyck w := by rw [hw_split]; exact isDyck_wrap hsp.2.2
+  have hw : isDyck w := isDyck_subword_wrap huv hsp.1 hsp.2.1 hsp.2.2
   refine ⟨hw, ?_⟩
   have hL_pos : 2 ≤ L := by omega
   have : NeZero (L + 1) := ⟨by omega⟩

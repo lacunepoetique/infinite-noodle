@@ -10,8 +10,7 @@ import InfiniteNoodle.RegionExpansion
 /-!
 # Infinite Noodle Probability Space, 1D SRW Recurrence, Geometric Excursions, and `Lemma 5.2`
 
-This module formalizes with zero `sorry` (and ONLY the single external axiom
-`ckst_at_most_one` for Curien--Kozma--Sidoravicius--Tournier 2019 Theorem 1):
+This module formalizes the following results with zero `sorry`.
 1. The infinite fair-coin product probability space `NoodleSpace := (ℤ × Bool) → Bool`
    with `noodleMeasure := fairProd (ℤ × Bool)` via Mathlib's `Measure.infinitePi`,
    together with coordinate-splitting independence, injective reindexing invariance,
@@ -24,8 +23,8 @@ This module formalizes with zero `sorry` (and ONLY the single external axiom
 3. The infinite first-return matchings `lineMatch` on `ℤ` and `skipZeroMatch` on `ℤ \ {0}`,
    noncrossing, local Dyck characterization, Dyck-interval invariance, the infinite noodle
    graphs `alphaInf ε ω`, `gInf ε ω`, end counts `EInf ε ω`, finite-window end counts
-   `bInf ε I ω`, last-exit characterization & measurability, `E1_odd_ae`, and the single
-   external axiom `ckst_at_most_one`.
+   `bInf ε I ω`, last-exit characterization, measurability and `E1_odd_ae`.
+   The proof of uniqueness for the even model is in `InfiniteNoodle.CKST`.
 4. Carathéodory finite-cylinder approximation for `fairProd ι` and the full proof of
    **`Lemma 5.2`** (`lemma_5_2`): existence of a finite witness interval `I = [a, b] ∋ 0`
    with Dyck upper word such that `ℙ(b(I) < m | pattern on I) < η`.
@@ -1535,6 +1534,96 @@ lemma subword_length (s : ℤ → Bool) (a b : ℤ) :
     (subword s a b).length = (b - a).toNat := by
   simp [subword]
 
+lemma isDyck_nil : isDyck [] := by
+  refine ⟨fun t ht => ?_, by simp [wordSum]⟩
+  simp only [List.length_nil] at ht
+  have : t = 0 := by omega
+  subst this; simp [wordSum]
+
+lemma isDyck_append {u v : List Bool} (hu : isDyck u) (hv : isDyck v) :
+    isDyck (u ++ v) := by
+  refine ⟨fun t ht => ?_, by rw [wordSum_append, hu.2, hv.2]; ring⟩
+  by_cases hle : t ≤ u.length
+  · rw [List.take_append_of_le_length hle]; exact hu.1 t hle
+  · rw [List.take_append, List.take_of_length_le (by omega), wordSum_append, hu.2, zero_add]
+    exact hv.1 (t - u.length) (by rw [List.length_append] at ht; omega)
+
+lemma isDyck_wrap {u : List Bool} (hu : isDyck u) :
+    isDyck (true :: (u ++ [false])) := by
+  refine ⟨fun t ht => ?_, ?_⟩
+  · cases t with
+    | zero => simp [wordSum]
+    | succ k =>
+      rw [List.take_succ_cons]
+      have hcons : wordSum (true :: (u ++ [false]).take k) = 1 + wordSum ((u ++ [false]).take k) := by
+        have h : true :: (u ++ [false]).take k = [true] ++ (u ++ [false]).take k := rfl
+        rw [h, wordSum_append]; simp [wordSum, signVal]
+      rw [hcons]
+      by_cases hk : k ≤ u.length
+      · rw [List.take_append_of_le_length hk]
+        have := hu.1 k hk; omega
+      · have hkeq : k = u.length + 1 := by
+          simp only [List.length_cons, List.length_append, List.length_nil] at ht; omega
+        subst hkeq
+        rw [List.take_of_length_le (by simp), wordSum_append, hu.2]
+        simp [wordSum, signVal]
+  · rw [show true :: (u ++ [false]) = [true] ++ u ++ [false] by simp,
+        wordSum_append, wordSum_append, hu.2]
+    simp [wordSum, signVal]
+
+lemma isDyck_even_length {w : List Bool} (hw : isDyck w) : w.length % 2 = 0 := by
+  have h := wordSum_eq_two_mul_countTrue_sub w
+  rw [hw.2] at h; omega
+
+/-- Alternating word `[true, false, true, false, ...]` of length `2 * m` is Dyck. -/
+lemma isDyck_alternating (m : ℕ) :
+    isDyck (List.ofFn (fun i : Fin (2 * m) => decide (i.1 % 2 = 0))) := by
+  induction m with
+  | zero => exact ⟨fun t ht => by simp at ht; subst ht; simp [wordSum], rfl⟩
+  | succ m ih =>
+    have heq : List.ofFn (fun i : Fin (2 * (m + 1)) => decide (i.1 % 2 = 0)) =
+        List.ofFn (fun i : Fin (2 * m) => decide (i.1 % 2 = 0)) ++ [true, false] := by
+      apply List.ext_getElem
+      · simp
+      · intro i hi1 hi2
+        simp only [List.getElem_ofFn]
+        rw [List.getElem_append]
+        by_cases hlt : i < 2 * m
+        · simp [hlt]
+        · have hcase : i = 2 * m ∨ i = 2 * m + 1 := by simp at hi1; omega
+          rcases hcase with rfl | rfl
+          · simp [show (2 * m) % 2 = 0 by omega]
+          · simp [show (2 * m + 1) % 2 = 1 by omega]
+    rw [heq]
+    exact isDyck_append ih (isDyck_wrap isDyck_nil)
+
+/-- Include the two matched endpoints around a Dyck subword. -/
+lemma isDyck_subword_wrap {s : ℤ → Bool} {a b : ℤ} (hab : a < b)
+    (hpa : s a = true) (hpb : s b = false) (hi : isDyck (subword s (a + 1) b)) :
+    isDyck (subword s a (b + 1)) := by
+  have hsplit : subword s a (b + 1) = true :: (subword s (a + 1) b ++ [false]) := by
+    apply List.ext_getElem
+    · simp [subword]; omega
+    · intro i hi1 hi2
+      rw [subword_length] at hi1
+      cases i with
+      | zero =>
+        simp only [subword, List.getElem_ofFn, Nat.cast_zero, add_zero, List.getElem_cons_zero]
+        exact hpa
+      | succ j =>
+        simp only [subword, List.getElem_ofFn, List.getElem_cons_succ]
+        rw [List.getElem_append]
+        by_cases hlt : j < (b - (a + 1)).toNat
+        · simp only [List.length_ofFn, hlt, dite_true, List.getElem_ofFn]
+          congr 1; omega
+        · have hjeq : j = (b - (a + 1)).toNat := by omega
+          subst hjeq
+          have hidx : a + (((b - (a + 1)).toNat + 1 : ℕ) : ℤ) = b := by omega
+          simp only [List.length_ofFn, Nat.lt_irrefl, dite_false, Nat.sub_self, List.getElem_singleton]
+          rw [hidx]; exact hpb
+  rw [hsplit]
+  exact isDyck_wrap hi
+
 lemma subword_take (s : ℤ → Bool) (a b : ℤ) {t : ℕ} (ht : t ≤ (b - a).toNat) :
     (subword s a b).take t = prefWord (fun i => s (a + (i : ℤ))) t := by
   apply List.ext_getElem
@@ -2492,7 +2581,7 @@ lemma measurable_skipZeroMatch_apply (z : ℤ) : Measurable (fun s : ℤ → Boo
     exact (measurable_of_countable _).comp ((measurable_lineMatch_apply (unskipZero z)).comp measurable_compressZero)
 
 -- ----------------------------------------------------------------------------
--- Infinite Noodle Space `NoodleSpace`, `G₀`, `G₁`, `E₀`, `E₁`, `b(I)`, and CKST
+-- Infinite Noodle Space `NoodleSpace`, `G₀`, `G₁`, `E₀`, `E₁`, and `b(I)`
 -- ----------------------------------------------------------------------------
 
 /-- Full two-layer infinite noodle probability space `Ω := (ℤ × Bool) → Bool`
@@ -2821,11 +2910,6 @@ theorem EInf_ge_eq_iUnion_bInf (ε m : ℕ) :
 lemma measurableSet_EInf_ge (ε m : ℕ) : MeasurableSet {ω : NoodleSpace | (m : ℕ∞) ≤ EInf ε ω} := by
   rw [EInf_ge_eq_iUnion_bInf]
   exact MeasurableSet.iUnion (fun a => (measurable_bInf ε _) (MeasurableSet.of_discrete : MeasurableSet (Set.Ici (m : ℕ∞))))
-
-/-- **Single External Axiom — Curien--Kozma--Sidoravicius--Tournier (2019), Theorem 1:**
-In the infinite noodle `G₀`, there is almost surely at most one bi-infinite path,
-so `E₀ ∈ {0, 2}` almost surely. -/
-axiom ckst_at_most_one : ∀ᵐ ω ∂noodleMeasure, EInf 0 ω = 0 ∨ EInf 0 ω = 2
 
 -- ============================================================================
 -- 4. Carathéodory Finite-Cylinder Approximation & `Lemma 5.2` (Witness Interval)
@@ -3431,61 +3515,11 @@ theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
   let patU : ℤ → Bool := fun z => if h : (z, true) ∈ boxSet a b then f ⟨(z, true), h⟩ else false
   let patL : ℤ → Bool := fun z => if h : (z, false) ∈ boxSet a b then f ⟨(z, false), h⟩ else false
   obtain ⟨ha_n, hb_n, _, hpa, hpb, hdyck_inner, _⟩ := hvalid
-  -- Prove `isDyck (subword patU a (b + 1))` from `patU a = true`, `patU b = false`, and `isDyck (subword patU (a + 1) b)`!
-  have hdyck_full : isDyck (subword patU a (b + 1)) := by
-    have hsplit : subword patU a (b + 1) = true :: (subword patU (a + 1) b ++ [false]) := by
-      apply List.ext_getElem
-      · simp [subword]; omega
-      · intro i hi1 hi2
-        rw [subword_length] at hi1
-        cases i with
-        | zero =>
-          simp only [subword, List.getElem_ofFn, Nat.cast_zero, add_zero, List.getElem_cons_zero]
-          exact hpa
-        | succ j =>
-          simp only [subword, List.getElem_ofFn, List.getElem_cons_succ]
-          rw [List.getElem_append]
-          by_cases hlt : j < (b - (a + 1)).toNat
-          · simp only [subword, List.length_ofFn, hlt, dite_true, List.getElem_ofFn]
-            congr 1; omega
-          · have hjeq : j = (b - (a + 1)).toNat := by omega
-            subst hjeq
-            have hidx : a + (((b - (a + 1)).toNat + 1 : ℕ) : ℤ) = b := by omega
-            simp only [subword, List.length_ofFn, Nat.lt_irrefl, dite_false, Nat.sub_self, List.getElem_singleton]
-            rw [hidx]; exact hpb
-    rw [hsplit]
-    constructor
-    · intro t ht
-      cases t with
-      | zero => simp [wordSum]
-      | succ k =>
-        rw [List.take_succ_cons]
-        have hcons : wordSum (true :: (subword patU (a + 1) b ++ [false]).take k) =
-            1 + wordSum ((subword patU (a + 1) b ++ [false]).take k) := by
-          have h1 : true :: (subword patU (a + 1) b ++ [false]).take k =
-              [true] ++ (subword patU (a + 1) b ++ [false]).take k := rfl
-          rw [h1, wordSum_append]; simp [wordSum, signVal]
-        rw [hcons]
-        by_cases hk : k ≤ (subword patU (a + 1) b).length
-        · rw [List.take_append_of_le_length hk]
-          have hnn : 0 ≤ wordSum ((subword patU (a + 1) b).take k) := hdyck_inner.1 k hk
-          omega
-        · have hk_eq : k = (subword patU (a + 1) b).length + 1 := by
-            simp only [List.length_cons, List.length_append, List.length_nil] at ht; omega
-          subst hk_eq
-          have htake_full : (subword patU (a + 1) b ++ [false]).take ((subword patU (a + 1) b).length + 1) =
-              subword patU (a + 1) b ++ [false] :=
-            List.take_of_length_le (by simp)
-          rw [htake_full, wordSum_append, hdyck_inner.2]
-          simp [wordSum, signVal]
-    · rw [show true :: (subword patU (a + 1) b ++ [false]) = [true] ++ subword patU (a + 1) b ++ [false] by simp,
-          wordSum_append, wordSum_append, hdyck_inner.2]
-      simp [wordSum, signVal]
+  have hdyck_full : isDyck (subword patU a (b + 1)) :=
+    isDyck_subword_wrap (by omega) hpa hpb hdyck_inner
   have heven : (b - a + 1).toNat % 2 = 0 := by
-    have hsum := wordSum_eq_two_mul_countTrue_sub (subword patU a (b + 1))
-    rw [hdyck_full.2, subword_length] at hsum
-    have hto : (b + 1 - a).toNat = (b - a + 1).toNat := by omega
-    omega
+    have h := isDyck_even_length hdyck_full
+    rwa [subword_length, show b + 1 - a = b - a + 1 by omega] at h
   refine ⟨a, b, patL, patU, by omega, by omega, heven, hdyck_full, ?_⟩
   -- Monotonicity `[-a₀, a₀] ⊆ [a, b]` implies `{bInf ε [a, b] < m} ∩ C ⊆ C \ A`!
   dsimp only

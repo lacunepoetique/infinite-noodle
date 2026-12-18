@@ -6,7 +6,7 @@ Companion formalization and verification code for *Absence of infinite paths in 
 
 ## Contents
 
-- `lean/`: Complete Lean 4 + Mathlib formalization of the main results (Theorem 1, Proposition 1, and Corollary 1), with zero `sorry` and a single external axiom, `InfiniteNoodle.ckst_at_most_one` (Theorem 1 of Curien, Kozma, Sidoravicius, and Tournier, 2019).
+- `lean/` contains the Lean 4 + Mathlib proofs of Theorem 1, Proposition 1, Corollary 1 and the CKST uniqueness theorem. They use no `sorry` or project axioms.
 - `python/`: Exact finite verification scripts (Python 3.11+, standard library only).
 
 ## Lean 4 Formalization
@@ -19,20 +19,35 @@ lake exe cache get
 lake build InfiniteNoodle
 ```
 
-To verify that the main theorems depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and `InfiniteNoodle.ckst_at_most_one`:
+Run the [axiom audit](lean/CheckAxioms.lean) from `lean/` after the build.
+It prints the dependencies of the main results and fails if any library
+declaration uses an axiom outside `propext`, `Classical.choice` and `Quot.sound`.
 
 ```sh
-lake env lean --stdin <<'EOF'
-import InfiniteNoodle.Main
-#print axioms InfiniteNoodle.theorem_1_1
-#print axioms InfiniteNoodle.ends_one_ae
-#print axioms InfiniteNoodle.corollary_1_4
-EOF
+lake env lean CheckAxioms.lean
 ```
+
+### Uniqueness of the infinite noodle
+
+[`InfiniteNoodle.ckst_theorem_1`](lean/InfiniteNoodle/CKST.lean) proves
+[Theorem 1 of Curien, Kozma, Sidoravicius and Tournier (2019)](https://www.numdam.org/item/10.4171/aihpd/70.pdf#page=2).
+Either there are almost surely no infinite components or there is almost
+surely exactly one. [`EInf_zero_eq_twice_npaths`](lean/InfiniteNoodle/CKST/Paths.lean)
+proves that each infinite component contributes two oriented orbits.
+This gives `InfiniteNoodle.ckst_at_most_one`, the statement used in the parity
+bootstrap. Import `InfiniteNoodle.CKST` to use these results independently of
+the bootstrap. After the bootstrap, [`npaths_zero_ae`](lean/InfiniteNoodle/Main.lean)
+gives the absence theorem in the same component-count notation.
+
+The [proof walkthrough](lean/InfiniteNoodle/CKST/README.md) explains the
+discrete variant of the paper's Burton–Keane argument used in Lean. A finite
+edit can merge components of a graph on the gaps between sites. This handles
+the two-path case without the paper's separate tail reconnection argument.
 
 ### Main modules (`lean/InfiniteNoodle/`)
 
-- `InfiniteSpace.lean`: Product space, $G_0$ and $G_1$, ends $E_0$ and $E_1$, `ckst_at_most_one`, witness intervals (§1, §5).
+- `InfiniteSpace.lean` defines the product space, $G_0$ and $G_1$, the ends $E_0$ and $E_1$, and witness intervals (§1, §5).
+- `CKST.lean` and `CKST/` prove the uniqueness theorem and its consequence for $E_0$.
 - `CircularWords.lean`, `Weights.lean`, `DihedralPaths.lean`, `ForestParity.lean`, `RegionExpansion.lean`, `Lemma32.lean`, `ParityComparison.lean`: Finite annuli, gap forest, and the parity inequality (Proposition 2, §2–§3).
 - `Asymptotics.lean`, `UpperBound.lean`: Fixed-$r$ upper bound via giant Dyck word condensation (Proposition 3, §4).
 - `TailBounds.lean`, `LowerBound.lean`: Uniform lower bound via insertion and $L^2$ control (Proposition 4, §5).
