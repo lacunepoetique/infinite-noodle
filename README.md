@@ -2,6 +2,8 @@
 
 Companion formalization and verification code for *Absence of infinite paths in the infinite noodle* by Oussama Ouanane and Andry Rafaralahy.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25391140.svg)](https://doi.org/10.5281/zenodo.25391140)
+
 ## Contents
 
 - `lean/`: Complete Lean 4 + Mathlib formalization of the main results (Theorem 1, Proposition 1, and Corollary 1), with zero `sorry` and a single external axiom, `InfiniteNoodle.ckst_at_most_one` (Theorem 1 of Curien, Kozma, Sidoravicius, and Tournier, 2019).
