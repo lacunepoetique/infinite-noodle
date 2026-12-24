@@ -1,0 +1,939 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[textheight=23.2cm,textwidth=15.4cm,centering]{geometry}
+\usepackage[
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdfauthor={Oussama Ouanane and Andry Rafaralahy},
+  pdftitle={Absence of infinite paths in the infinite noodle}
+]{hyperref}
+
+\definecolor{linkblue}{HTML}{1B4373}
+
+%-----------------------------------------------------------------------
+% Theorem environments: one counter per type, global equation numbers
+%-----------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{example}{Example}
+
+%-----------------------------------------------------------------------
+% Notation
+%-----------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\npaths}{n_{\mathrm{paths}}}
+\newcommand{\Pext}{\PP_{\mathrm{ext}}}
+\newcommand{\Eext}{\EE_{\mathrm{ext}}}
+\newcommand{\Mod}[1]{\ (\mathrm{mod}\ #1)}
+
+%-----------------------------------------------------------------------
+\title[Absence of infinite paths in the infinite noodle]{Absence of infinite paths in the infinite noodle}
+
+\author{Oussama Ouanane}
+\author{Andry Rafaralahy}
+\thanks{\emph{Email addresses.}
+  \href{mailto:oussama.ouanane@ulb.be}{\nolinkurl{oussama.ouanane@ulb.be}} (O.~Ouanane),
+  \href{mailto:andry.rafa2@gmail.com}{\nolinkurl{andry.rafa2@gmail.com}} (A.~Rafaralahy)}
+
+\subjclass[2020]{Primary 60C05, 60K35; Secondary 05A15, 60G50.}
+\keywords{Infinite noodle, meandric system, noncrossing matching, Dyck word, parity}
+
+\begin{document}
+
+\begin{abstract}
+Consider the graph obtained by superposing two independent uniform noncrossing perfect matchings of the integers, one drawn above the line and one below it. Curien, Kozma, Sidoravicius and Tournier proved that this graph, the infinite noodle, contains at most one infinite path. We prove that it contains none: almost surely, every connected component is a finite cycle. The proof compares the numbers of paths crossing finite annuli of even and of odd size, and uses an auxiliary model in which one site is removed from the lower layer. As a by-product, in a large random annulus with a fixed number $r$ of free ends on its inner boundary, the number of paths crossing the annulus converges in probability to $r \bmod 2$.
+\end{abstract}
+
+\maketitle
+
+%=======================================================================
+\section{Introduction}\label{sec:intro}
+%=======================================================================
+
+Let us start by recalling the model. On the integer line $\Z$ we sample, independently for each site $x\in\Z$, two independent signs $\omega^+_x$ and $\omega^-_x$, uniformly in $\{-1,+1\}$. As in~\cite{CKST2019}, we view $\omega^+_x$ (resp.\ $\omega^-_x$) as a parenthesis living in the upper (resp.\ lower) half-plane: an opening parenthesis for $+1$ and a closing one for $-1$. In each layer we pair the parentheses. In terms of the heights $H^\pm$ defined by $H^\pm_0=0$ and $H^\pm_x-H^\pm_{x-1}=\omega^\pm_x$, an opening at $x$ is paired with the closing at
+\begin{equation}\label{eq:first-return}
+  \inf\bigl\{y>x : H^\pm_y=H^\pm_{x-1}\bigr\},
+\end{equation}
+the first time the walk comes back to the height it had just before $x$. By recurrence of the simple random walk, this almost surely defines a perfect matching of $\Z$ in each layer. These matchings are planar: the upper pairs can be drawn as arcs in the upper half-plane and the lower pairs as arcs in the lower half-plane, without crossings. Gluing the two systems of arcs along $\Z$, and keeping both arcs when a pair $\{x,y\}$ is matched in both layers, we obtain a random planar $2$-regular multigraph $G_0$ with vertex set $\Z$ (Figure~\ref{fig:model}, top). This is the \emph{infinite noodle}, also called the uniform infinite meandric system. Each of its connected components is either a finite cycle or a bi-infinite path, and we denote by $\npaths\in\{0,1,2,\dots\}\cup\{\infty\}$ the number of bi-infinite paths.
+
+Curien, Kozma, Sidoravicius and Tournier~\cite[Theorem~1]{CKST2019} proved that either $\npaths=0$ almost surely or $\npaths=1$ almost surely. They left open which alternative holds, while expressing their belief that $\npaths=0$. We prove that the first alternative holds.
+
+\begin{theorem}\label{thm:main}
+Almost surely, every connected component of $G_0$ is a finite cycle. In other words, $\npaths=0$ almost surely.
+\end{theorem}
+
+Equivalently, the connected component of $0$ is almost surely finite.
+
+Curien et al.~\cite[p.~225]{CKST2019} also conjectured that the union of two independent stationary matchings, each ergodic under every nonzero translation, almost surely has no unique infinite component. Since the two matchings of $G_0$ are factors of independent Bernoulli shifts, this conjecture together with their theorem would imply Theorem~\ref{thm:main}. In Appendix~\ref{app:ckst} we use Theorem~\ref{thm:main} to give a counterexample to the general conjecture, which allows crossings.
+
+\subsection*{Related work}
+Féray and Thévenin~\cite{FT2023,FT2024} proved that $G_0$ is the local limit of uniform finite meandric systems rooted at a uniformly chosen site. The two independent walks $H^+$ and $H^-$ also arise as the coordinates $(D_n,C_n)$ of Sheffield's inventory process at $p=0$~\cite[Section~2]{Sheffield2016}; see~\cite{CKST2019} for further motivation coming from random planar maps and from meanders. Loop statistics and the geometry of large uniform meandric systems have been studied in~\cite{GNP2020,Kargin2020,BGP2023}. In the half-plane model, Borga, Gwynne and Park~\cite[Theorem~1.12 and Proposition~1.14]{BGP2023} proved almost sure absence of infinite paths, and showed that rewiring lower arcs to leave one boundary point unmatched yields the ray from that point as the only infinite path.
+
+\subsection*{An auxiliary model}
+The only result specific to the infinite noodle used in this paper is the theorem of~\cite{CKST2019} quoted above. To exploit it, we introduce a second model $G_1$, with one site fewer in the lower layer. Its upper matching has the same law as in $G_0$. Independently of the upper layer, we construct the lower matching by~\eqref{eq:first-return} from i.i.d.\ uniform signs indexed by the ordered set $\Z\setminus\{0\}$, the heights being defined along $\Z\setminus\{0\}$ and $x-1$ standing for the predecessor of $x$ in this set. Thus lower arcs may pass over $0$, which receives no lower edge; see Figure~\ref{fig:model}. We still write $\omega=(\omega^+,\omega^-)$ for the signs defining $G_\eps$, $\eps\in\{0,1\}$, and $\omega|_I$ for their restriction to a set $I$. We let $E_\eps\in\{0,1,2,\dots\}\cup\{\infty\}$ be the number of \emph{ends} of $G_\eps$, counting one end for each component which is a ray and two for each bi-infinite path.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  thn/.style={black!45,line width=0.7pt},
+  thk/.style={black,line width=1.5pt},
+  base/.style={black!25,dotted,line width=0.6pt},
+  dot/.style={circle,fill=black!75,minimum size=3.6pt,inner sep=0pt},
+  zero/.style={rectangle,fill=black,minimum size=5.5pt,inner sep=0pt}
+]
+  % Sites -6,...,7 at x = 0.62*site (cm). Arcs are semicircles flattened by the
+  % common factor 0.45, which preserves planarity.
+  % G_0: upper word +++---++--++--, lower word +-+++-+-+-+---
+  \begin{scope}[yshift=0cm]
+  \node[anchor=east] at (-4.45,0) {$G_0$};
+  \draw[base] (-4.17,0) -- (4.79,0);
+  % upper arcs (-4,-3), (-5,-2), (-6,-1), (1,2), (0,3), (5,6), (4,7)
+  \draw[thn] (-2.48,0) arc[start angle=180,end angle=0,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (-3.10,0) arc[start angle=180,end angle=0,x radius=0.930cm,y radius=0.418cm];
+  \draw[thn] (-3.72,0) arc[start angle=180,end angle=0,x radius=1.550cm,y radius=0.698cm];
+  \draw[thk] (0.62,0) arc[start angle=180,end angle=0,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (0.00,0) arc[start angle=180,end angle=0,x radius=0.930cm,y radius=0.418cm];
+  \draw[thn] (3.10,0) arc[start angle=180,end angle=0,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (2.48,0) arc[start angle=180,end angle=0,x radius=0.930cm,y radius=0.418cm];
+  % lower arcs (-6,-5), (-2,-1), (0,1), (2,3), (4,5), (-3,6), (-4,7)
+  \draw[thn] (-3.72,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (-1.24,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (0.00,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (1.24,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (2.48,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (-1.86,0) arc[start angle=180,end angle=360,x radius=2.790cm,y radius=1.256cm];
+  \draw[thn] (-2.48,0) arc[start angle=180,end angle=360,x radius=3.410cm,y radius=1.535cm];
+  \foreach \x in {-3.72,-3.10,-2.48,-1.86,-1.24,-0.62,0.62,1.24,1.86,2.48,3.10,3.72,4.34} { \node[dot] at (\x,0) {}; }
+  \node[zero] at (0,0) {};
+  \end{scope}
+  % G_1: same signs, except that site 0 has no lower sign
+  \begin{scope}[yshift=-2.78cm]
+  \node[anchor=east] at (-4.45,0) {$G_1$};
+  \draw[base] (-4.17,0) -- (4.79,0);
+  % upper arcs as in G_0
+  \draw[thk] (-2.48,0) arc[start angle=180,end angle=0,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (-3.10,0) arc[start angle=180,end angle=0,x radius=0.930cm,y radius=0.418cm];
+  \draw[thn] (-3.72,0) arc[start angle=180,end angle=0,x radius=1.550cm,y radius=0.698cm];
+  \draw[thk] (0.62,0) arc[start angle=180,end angle=0,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (0.00,0) arc[start angle=180,end angle=0,x radius=0.930cm,y radius=0.418cm];
+  \draw[thk] (3.10,0) arc[start angle=180,end angle=0,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (2.48,0) arc[start angle=180,end angle=0,x radius=0.930cm,y radius=0.418cm];
+  % lower arcs (-6,-5), (-2,-1), (-3,1), (2,3), (4,5), (-4,6); site 7 is paired to the left of the window
+  \draw[thn] (-3.72,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thn] (-1.24,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (-1.86,0) arc[start angle=180,end angle=360,x radius=1.240cm,y radius=0.558cm];
+  \draw[thk] (1.24,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (2.48,0) arc[start angle=180,end angle=360,x radius=0.310cm,y radius=0.140cm];
+  \draw[thk] (-2.48,0) arc[start angle=180,end angle=360,x radius=3.100cm,y radius=1.395cm];
+  \draw[thk] (4.34,0) arc[start angle=0,end angle=-90,x radius=0.260cm,y radius=1.595cm] -- (-4.17,-1.595);
+  \draw[thk,dashed] (-4.17,-1.595) -- (-4.67,-1.595);
+  \foreach \x in {-3.72,-3.10,-2.48,-1.86,-1.24,-0.62,0.62,1.24,1.86,2.48,3.10,3.72,4.34} { \node[dot] at (\x,0) {}; }
+  \node[zero] at (0,0) {};
+  \end{scope}
+\end{tikzpicture}
+\caption{The sites $-6,\dots,7$ in the infinite noodle $G_0$ (top) and in the auxiliary model $G_1$ (bottom); site $0$ is drawn as a square. The bottom picture is obtained by removing the lower sign of $0$, all other signs being unchanged. In $G_0$ the component of $0$ (thick) is a cycle of length $4$. In $G_1$ the lower arcs are paired differently, and the component of $0$ (thick) leaves the window through the lower arc at site $7$, whose partner lies to the left of the window; by parity, this component is infinite.}
+\label{fig:model}
+\end{figure}
+
+In $G_0$ every vertex has degree $2$, so~\cite[Theorem~1]{CKST2019} reads
+\begin{equation}\label{eq:E0}
+  E_0\in\{0,2\} \quad\text{a.s.}
+\end{equation}
+In $G_1$ the site $0$ has degree $1$ and every other site has degree $2$. Since a finite graph has an even number of vertices of odd degree, the component of $0$ is infinite, hence a ray. Every other component is a finite cycle or a bi-infinite path, and therefore
+\begin{equation}\label{eq:E1}
+  E_1\in\{1,3,5,\dots\}\cup\{\infty\} \quad\text{a.s.}
+\end{equation}
+Theorem~\ref{thm:main} follows from a comparison between the two models, which is the heart of this paper.
+
+\begin{proposition}[Parity comparison]\label{prop:parity}
+Let $j\in\{1,2\}$ and $\eps\in\{0,1\}$ with $\eps\equiv j+1\pmod{2}$, that is, $(j,\eps)\in\{(1,0),(2,1)\}$, and let $m,h\ge0$ be integers. If
+\[
+  \PP(E_\eps\ge m)>0 \qquad\text{and}\qquad \PP(E_{1-\eps}\le h)=1,
+\]
+then
+\begin{equation}\label{eq:parity}
+  \binom{m}{j}\le j\binom{h}{j},
+\end{equation}
+with the convention $\binom{m}{j}=0$ for $m<j$.
+\end{proposition}
+
+In words: if $G_{1-\eps}$ never has more than $h$ ends, then $G_\eps$ almost surely has at most $\max\{m:\binom mj\le j\binom hj\}$ ends. Let us explain how Theorem~\ref{thm:main} follows.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} given Proposition~\ref{prop:parity}]
+We apply Proposition~\ref{prop:parity} twice. First take $j=2$, so that $\eps=1$. By~\eqref{eq:E0} we may take $h=2$. If $E_1\ge3$ had positive probability, the choice $m=3$ would give $\binom32=3\le2=2\binom22$, which is absurd. Hence $E_1\le2$ almost surely, that is, $E_1=1$ almost surely by~\eqref{eq:E1}. Now take $j=1$, so that $\eps=0$, and $h=1$. If $E_0\ge2$ had positive probability, the choice $m=2$ would give $\binom21=2\le1=\binom11$. Hence $E_0=0$ almost surely by~\eqref{eq:E0}, which is Theorem~\ref{thm:main}.
+\end{proof}
+
+Note how the information travels: the theorem of~\cite{CKST2019} bounds $E_0$, which allows us to bound $E_1$, which in turn forces $E_0=0$.
+
+\subsection*{Proof sketch}
+Proposition~\ref{prop:parity} is proved by counting sets of $j$ disjoint paths crossing finite annuli, and by comparing annuli of even and of odd size. In \S\ref{sec:annuli} we replace $\Z$ by a circle of $N$ sites. The parentheses which are left unpaired become \emph{ports}, attached to the inner boundary of an annulus for the lower layer and to the outer boundary for the upper layer, and we let $M$ be the number of \emph{through paths}, that is, of paths joining the two boundaries. Each labelled pair of words of length $N$ with both sums negative has weight $4^{-N}y^r$, where $r$ is its number of lower ports and $y\in(0,1)$ is fixed.
+
+In \S\ref{sec:comb} we sum these weights over all choices of $j$ through paths and all sizes $N\le X$, separately for each parity. For $j\in\{1,2\}$ and $\eps\equiv j+1\pmod{2}$, the sum for parity $\eps$ is at most $j$ times the sum for the opposite parity. The gaps between consecutive sites of the chosen paths are the edges of a forest with $j$ trees, each with two distinguished vertices, its roots. When $N\equiv\eps\pmod{2}$, the gaps of odd length form the path between the two roots of a single tree. Shortening each such gap by one changes the parity of $N$. The factor $j$ accounts for the choice of this tree.
+
+In \S\ref{sec:upper} we fix $r$ and let $N\to\infty$. The lower ports cluster in a window whose length is tight. Local convergence viewed from this window bounds $M$ in terms of the number of ends of $G_{r\bmod 2}$. In \S\ref{sec:lower} we assume that $\PP(E_\eps\ge m)>0$. We choose a finite window and a sign pattern that makes it likely that at least $m$ ends leave the window. We insert this pattern into the annulus. After discarding a small mass, an $L^2$ bound on the exterior density shows that annuli with $M<m$ carry little mass for large $r\equiv\eps\pmod{2}$, uniformly in the cutoff $X$. In \S\ref{sec:limits} we first let $X\to\infty$ at fixed $y$, treating each $r$ separately, and then let $y\uparrow1$.
+
+\subsection*{Finite annuli}
+Our argument also gives information on finite annuli. Let $\PP_{N,r}$ be the uniform law on pairs of circular words of length $N$ in $\{-1,+1\}$ with lower sum $-r$ and negative upper sum, and let $M$ be the number of paths joining the two boundaries of the corresponding annulus (see \S\ref{sec:annuli} for precise definitions). By parity, $M\equiv r\pmod{2}$.
+
+\begin{corollary}\label{cor:annulus}
+For every fixed $r\ge1$, under $\PP_{N,r}$ the number $M$ converges in probability to $r\bmod2$ as $N\to\infty$ with $N\equiv r\pmod{2}$.
+\end{corollary}
+
+In words, when the inner boundary carries few ports, crossings are as rare as parity allows. We do not know what happens when both boundaries carry of order $\sqrt N$ ports, which is the typical situation for a uniform pair of words with negative sums; our proof is organized so as to avoid this regime.
+
+%=======================================================================
+\section{Annuli}\label{sec:annuli}
+%=======================================================================
+
+Fix $N\ge1$ and place the sites $1,\dots,N$ clockwise on a circle. We consider pairs of circular words $w^-,w^+\in\{-1,+1\}^N$ with negative sums:
+\begin{equation}\label{eq:sums}
+  \sum_{i=1}^N w^-_i=-r, \qquad \sum_{i=1}^N w^+_i=-s, \qquad r,s\ge1.
+\end{equation}
+Note that $r\equiv s\equiv N\pmod{2}$.
+
+In a circular word $w$ of sum $-r<0$, every opening has a first return within one turn, and we pair it with this closing. To see this, let $h_t=w_1+\dots+w_t$, with $h_0=0$, choose $i_0\in\{0,\dots,N-1\}$ at which $h$ attains its minimum over $\{0,\dots,N-1\}$, and read the word linearly starting just after site $i_0$. The new height $h'$ satisfies $h'_t\ge h'_N=-r$ for $0\le t\le N$; in other words, the linear word \emph{ends at its minimum}: none of its partial sums, including the empty one, is smaller than its total sum. Hence every opening of the linear word is paired within it, and this first return agrees with the circular one. The $r$ closings left unpaired, at the first hitting times of $-1,\dots,-r$ by $h'$, are the \emph{ports} of $w$. The words read between consecutive ports are Dyck words, that is, balanced words with nonnegative partial sums.
+
+We draw the sites on a circle inside an annulus, with the lower matching inside the circle and the upper matching outside it. Each port is joined by a radial segment to the boundary component on its side: the inner boundary for lower ports, the outer boundary for upper ports. A matched pair is drawn as an arc over the clockwise interval from its opening to its closing. By the Dyck description no arc encloses a port, so everything can be drawn without crossings; see Figure~\ref{fig:annulus}. A \emph{through path} is a connected component of the resulting graph which joins the two boundary components. A site carrying both a lower port and an upper port is a through path by itself. We denote by $M$ the number of through paths. A path which returns to the boundary it started from uses two ports there, so
+\begin{equation}\label{eq:M-parity}
+  M\le\min(r,s), \qquad M\equiv r\equiv s\equiv N\pmod{2}.
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  scale=1.05,
+  site/.style={circle,draw=black!65,fill=white,line width=0.65pt,minimum size=16pt,inner sep=0pt,font=\footnotesize,text=black!80},
+  thrusite/.style={circle,draw=black,line width=0.95pt,fill=black!10,minimum size=16pt,inner sep=0pt,font=\footnotesize\bfseries,text=black},
+  normarc/.style={black!48,line width=0.75pt},
+  thruarc/.style={black,line width=1.6pt},
+  bdry/.style={black!65,line width=0.75pt}
+]
+  % Boundary lines and site baseline
+  \draw[bdry] (0.2, 1.25) -- (10.8, 1.25);
+  \draw[bdry] (0.2,-1.25) -- (10.8,-1.25);
+  \draw[black!30,dotted,line width=0.65pt] (0.2,0) -- (10.8,0);
+
+  \node[anchor=east,font=\footnotesize,text=black!75] at (0.1, 1.25) {Upper};
+  \node[anchor=east,font=\footnotesize,text=black!75] at (0.1,-1.25) {Lower};
+
+  % Arcs and ports not on through paths
+  \draw[normarc] (1,0) -- (1,1.25);
+  \draw[normarc] (2,0) -- (2,1.25);
+  \draw[normarc] (1,0) .. controls (1,-0.78) and (2,-0.78) .. (2,0);
+  \draw[normarc] (6,0) -- (6,-1.25);
+  \draw[normarc] (7,0) -- (7,-1.25);
+  \draw[normarc] (6,0) .. controls (6,0.78) and (7,0.78) .. (7,0);
+  \draw[normarc] (8,0) .. controls (8,0.78) and (9,0.78) .. (9,0);
+  \draw[normarc] (8,0) .. controls (8,-0.78) and (9,-0.78) .. (9,0);
+
+  % Through path (3,4,5)
+  \draw[thruarc] (3,0) -- (3,-1.25);
+  \draw[thruarc] (3,0) .. controls (3,0.78) and (4,0.78) .. (4,0);
+  \draw[thruarc] (4,0) .. controls (4,-0.78) and (5,-0.78) .. (5,0);
+  \draw[thruarc] (5,0) -- (5,1.25);
+
+  % Through path (10)
+  \draw[thruarc] (10,-1.25) -- (10,1.25);
+
+  % Boundary endpoints (open for returning paths, solid for through paths)
+  \foreach \x in {1,2}  { \draw[black!55,fill=white,line width=0.7pt] (\x,1.25) circle (2.0pt); }
+  \foreach \x in {6,7}  { \draw[black!55,fill=white,line width=0.7pt] (\x,-1.25) circle (2.0pt); }
+  \foreach \x in {5,10} { \fill[black] (\x,1.25) circle (2.3pt); }
+  \foreach \x in {3,10} { \fill[black] (\x,-1.25) circle (2.3pt); }
+
+  % Sites
+  \foreach \x in {1,2,6,7,8,9} { \node[site] at (\x,0) {\x}; }
+  \foreach \x in {3,4,5,10}   { \node[thrusite] at (\x,0) {\x}; }
+\end{tikzpicture}
+\caption{An annulus of size $N=10$, cut open along a seam, with the outer (upper) boundary at the top. The lower word is ${+}{-}{-}{+}{-}{-}{-}{+}{-}{-}$ and the upper word is ${-}{-}{+}{-}{-}{+}{-}{+}{-}{-}$, so that $r=s=4$. The two through paths $(3,4,5)$ and $(10)$ are drawn thick. The paths $(1,2)$ and $(6,7)$ return to the boundary they started from, and $(8,9)$ is a cycle. Black dots mark the ends of the through paths on the boundaries, and open dots the other ports.}
+\label{fig:annulus}
+\end{figure}
+
+\subsection*{Weighted counts}
+For $1\le r\le N$ with $r\equiv N\pmod{2}$, let $\PP_{N,r}$ be the law of an independent pair $(w^-,w^+)$, where $w^-$ is uniform among the words of length $N$ and sum $-r$, and $w^+$ is uniform among the words of length $N$ with negative sum. We write $\EE_{N,r}$ for the corresponding expectation, and
+\begin{equation}\label{eq:pN-uN}
+  p_N(r)=2^{-N}\binom{N}{(N-r)/2}, \qquad u_N=2^{-N}\,\#\Bigl\{w\in\{-1,+1\}^N:\textstyle\sum_iw_i<0\Bigr\},
+\end{equation}
+with $p_N(r)=0$ if $r>N$ or $r\not\equiv N\pmod{2}$. In sums involving $\EE_{N,r}$, the terms with $p_N(r)=0$ are omitted. Let $j\in\{1,2\}$. For $N\ge1$, an integer $X\ge1$, $y\in(0,1)$ and $\eps\in\{0,1\}$, we set
+\begin{equation}\label{eq:F-S}
+\begin{aligned}
+  F_j(N,y)&=4^{-N}\sum_{(w^-,w^+)}y^r\binom Mj=u_N\sum_{r\ge1}p_N(r)\,y^r\,\EE_{N,r}\binom Mj,\\
+  S_{j,\eps}(X,y)&=\sum_{\substack{1\le N\le X\\ N\equiv\eps\Mod{2}}}F_j(N,y),
+\end{aligned}
+\end{equation}
+where the first sum runs over all pairs of words of length $N$ with negative sums. Note that $\binom Mj$ is the number of sets of $j$ through paths.
+
+It will be convenient to group together all sizes $N\le X$ with a given value of $r$. Let $\nu_{X,r}$ be the measure which gives mass $4^{-N}/\sqrt X$ to each pair of words of length $N\le X$ with lower sum $-r$ and negative upper sum. Given its size $N$, such a pair has law $\PP_{N,r}$, and the total mass of $\nu_{X,r}$ is
+\begin{equation}\label{eq:Z}
+  Z_{X,r}=\frac{1}{\sqrt X}\sum_{\substack{1\le N\le X\\ N\equiv r\Mod{2}}}u_N\,p_N(r).
+\end{equation}
+Since $u_N\le1/2$ and $p_N(r)\le2^{-N}\binom{N}{\lfloor N/2\rfloor}\le1/\sqrt N$, we have
+\begin{equation}\label{eq:Z-bound}
+  Z_{X,r}\le\frac{1}{2\sqrt X}\sum_{N=1}^X\frac{1}{\sqrt N}\le1 \qquad\text{for all } X,r\ge1.
+\end{equation}
+Moreover, for fixed $r$ we have $u_N\to1/2$ and, by Stirling's formula, $p_N(r)\sim\sqrt{2/(\pi N)}$ as $N\to\infty$ with $N\equiv r\pmod{2}$. Since $\sum_{N\le X,\,N\equiv r\bmod 2}N^{-1/2}\sim\sqrt X$, we get
+\begin{equation}\label{eq:Z-limit}
+  \lim_{X\to\infty}Z_{X,r}=c_0\coloneqq\frac{1}{\sqrt{2\pi}} \qquad\text{for every fixed } r\ge1.
+\end{equation}
+The normalization by $\sqrt X$ was chosen to make this limit positive and finite.
+
+%=======================================================================
+\section{Comparing even and odd sizes}\label{sec:comb}
+%=======================================================================
+
+The aim of this section is the following deterministic inequality.
+
+\begin{proposition}\label{prop:finite}
+Let $j\in\{1,2\}$ and $\eps\in\{0,1\}$ with $\eps\equiv j+1\pmod{2}$. For every integer $X\ge1$ and every $y\in(0,1)$,
+\begin{equation}\label{eq:finite}
+  S_{j,\eps}(X,y)\le j\,S_{j,1-\eps}(X,y).
+\end{equation}
+\end{proposition}
+
+For $j=1$ this bounds the even sizes by the odd ones, and for $j=2$ the odd sizes by twice the even ones. The idea is to remove one site from some of the gaps between the chosen paths, so as to change the parity of $N$. We shall not construct a map between sign words. Instead, we fix the chosen paths together with the lengths of the gaps between them, and compute the total weight of all ways of filling the gaps. Féray and Thévenin~\cite[Propositions~10 and~16]{FT2023} obtain similar face factorizations for single cycles and partial meanders, respectively, and our forest of gaps is related to the one constructed in~\cite[Section~2.2]{BFT2025}.
+
+\subsection*{Reduced pairs}
+Fix $N\ge1$. We consider triples $(w^-,w^+,U)$, where $(w^-,w^+)$ is a pair of length $N$ as in~\eqref{eq:sums} and $U$ is a set of $j$ through paths. Each set $U$ has exactly $j$ lower ports, so summing over $x\in\{1,\dots,N\}$ the weights $4^{-N}y^r$ of the triples in which $x$ is a lower port of $U$ gives $j\,F_j(N,y)$. Rotations act bijectively on pairs of words, periodic or not, and preserve the weight, so the $N$ terms of this sum are equal. From now on we only consider triples in which site~$1$ is a lower port of $U$, and we have
+\begin{equation}\label{eq:rooted}
+  \sum_{\substack{(w^-,w^+,U)\\ \text{site $1$ is a lower port of $U$}}}4^{-N}y^r=\frac jN\,F_j(N,y).
+\end{equation}
+
+Given such a triple, keep only the $k$ sites lying on the paths of $U$, in their circular order starting from site~$1$. In each layer, every kept site is either one of the $j$ ports of $U$ or paired along $U$ with another kept site, so the removed sites of a layer consist of whole matched pairs and of ports outside $U$. By planarity, the removed sites inside a kept arc are paired among themselves, so they carry a Dyck word, and the kept arc remains a first return once they are removed. Since every other kept site keeps its partner, the kept ports remain unpaired. In this way the kept sites carry a pair of words of length $k$, which we call the \emph{reduced pair}. It consists of $j$ through paths only, and site~$1$ is one of its lower ports. In particular $k\equiv j\pmod{2}$, and each layer of the reduced pair has $j$ ports and $(k-j)/2$ arcs.
+
+After the $i$-th kept site, in circular order, comes a \emph{gap} $e_i$ containing $g_{e_i}\ge0$ removed sites, so that $N=k+\sum_{i=1}^kg_{e_i}$. The reduced pair and the vector $\mathbf g=(g_{e_1},\dots,g_{e_k})$ determine the positions and the signs of the kept sites.
+
+\subsection*{Regions and weights}
+In each layer, cut the annulus along the kept arcs and along the radial segments of the kept ports. Two kinds of regions appear (Figure~\ref{fig:forest}, left). A region bounded from outside by a kept arc is called \emph{ordinary}; there are $(k-j)/2$ of them in each layer. The other regions meet the boundary circle between two consecutive kept ports of the layer, and we call them \emph{roots}; there are $j$ of them in each layer. When $j=1$, the root runs from the unique kept port all the way around to itself.
+
+Every gap lies in exactly one lower region and one upper region. For a region $v$ we let $L_v=\sum_{e\text{ in }v}g_e$ be the total length of the gaps it contains, and we let $w_v$ be the word formed by the letters of these gaps, read in circular order from just after the opening of the arc bounding $v$ if $v$ is ordinary, or from just after the kept port at which $v$ starts if $v$ is a root.
+
+Recall that a word $w\in\{-1,+1\}^L$ ends at its minimum if $\sum_{i\le t}w_i\ge\sum_{i\le L}w_i$ for every $0\le t\le L$; in particular its total sum is nonpositive. For integers $a,L\ge0$ let
+\begin{equation}\label{eq:bA}
+  b_a=\frac{4^{-a}}{a+1}\binom{2a}{a}, \qquad A_L(z)=2^{-L}\sum_wz^{-\sum_iw_i},
+\end{equation}
+where the sum runs over the words $w\in\{-1,+1\}^L$ which end at their minimum. Thus $b_a$ is the probability that a uniform word of length $2a$ is a Dyck word, and $b_0=A_0(z)=1$.
+
+\begin{lemma}[Weight of a reduced pair]\label{lem:weight}
+Fix a reduced pair of length $k$ and a vector $\mathbf g\in\Z_{\ge0}^k$ with $k+\sum_eg_e=N$. A filling of the gaps in both layers yields a triple $(w^-,w^+,U)$ with this reduced pair and these gaps if and only if, in each layer, $w_v$ is a Dyck word for every ordinary region $v$ and ends at its minimum for every root $v$. Consequently, the total weight of these triples in~\eqref{eq:rooted} vanishes if $L_v$ is odd for some ordinary region $v$, and otherwise equals
+\begin{equation}\label{eq:W}
+  W=4^{-k}y^j\prod_{v\text{ ordinary}}b_{L_v/2}\prod_{v\text{ lower root}}A_{L_v}(y)\prod_{v\text{ upper root}}A_{L_v}(1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We work in one layer. Suppose first that the filling preserves all kept arcs and kept ports. The interior of a kept arc is then a Dyck word, and erasing from it the intervals of the kept arcs immediately inside removes Dyck subwords, so what remains, namely $w_v$, is a Dyck word. Between two consecutive kept ports, every opening closes before the second port, so the word between them ends at its minimum; erasing the intervals of the outermost kept arcs preserves this property.
+
+Conversely, suppose that every region passes its test, and let us check the kept arcs from the inside out. If the intervals of the kept arcs immediately inside a given kept arc are Dyck words, then inserting them into the Dyck word $w_v$ gives a Dyck interior, so the closing of the arc is the first return of its opening. In a root, inserting the Dyck intervals of the outermost kept arcs into $w_v$ preserves the property of ending at the minimum, so no opening is pending when the next kept port is reached. Scanning a full turn from just after a kept port, we see that the kept ports remain unpaired, and that a root $v$ contains $-\sum_i(w_v)_i$ further ports.
+
+Since $j\ge1$, the sums of $w^-$ and $w^+$ are automatically at most $-j<0$, as required in~\eqref{eq:sums}, and the number of lower ports is $r=j-\sum_v\sum_i(w_v)_i$, the outer sum running over the lower roots. The sites outside $U$ may form cycles, returning paths or further through paths, which does not affect $U$. Finally, the tests involve disjoint sets of letters, and the weight $4^{-N}y^r$ factorizes accordingly over the regions, which gives~\eqref{eq:W}.
+\end{proof}
+
+\subsection*{The forest of gaps}
+Let $\mathcal F$ be the bipartite graph whose vertices are the regions of both layers and whose edges are the $k$ gaps, including those of length zero, each gap joining the lower region and the upper region containing it.
+
+\begin{lemma}[Forest of gaps]\label{lem:forest}
+For every reduced pair with $j$ through paths, $\mathcal F$ is a forest of $j$ trees, and each tree contains exactly one lower root and one upper root.
+\end{lemma}
+
+\begin{proof}
+Each layer has $(k-j)/2$ ordinary regions and $j$ roots, so $\mathcal F$ has $k+j$ vertices and $k$ edges. It therefore has at least $j$ connected components, with equality only if it is a forest. Every region contains the gap just after the opening or the port at which it starts, so $\mathcal F$ has no isolated vertex.
+
+Consider a kept arc between two sites $x$ and $x'$. The gaps just after its opening and just before its closing lie in the region inside the arc, while the gaps just before its opening and just after its closing lie in the region outside it. Hence, from either gap adjacent to $x$, we can cross the arc to a gap adjacent to $x'$ without leaving the connected component of $\mathcal F$. Starting from any gap and following, in both directions, the path of $U$ through an adjacent kept site, we eventually reach the lower port and the upper port of this path. Both gaps adjacent to a port lie in roots of the corresponding layer. Thus every component of $\mathcal F$ contains a lower root and an upper root. Since there are only $j$ lower roots, $\mathcal F$ has at most $j$ components. Hence it is a forest of $j$ trees, each containing exactly one root of each layer.
+\end{proof}
+
+\begin{lemma}[A single odd path]\label{lem:odd}
+Let $j\in\{1,2\}$ and $\eps\equiv j+1\pmod{2}$. Fix a reduced pair and a gap vector $\mathbf g$ with total size $N=k+\sum_eg_e\equiv\eps\pmod{2}$, such that $L_v$ is even for every ordinary region $v$. Then the gaps $e$ with $g_e$ odd form the path $P$ between the two roots of exactly one tree of $\mathcal F$. The length $d$ of $P$ is odd and at most $k$. The vector $\mathbf g'$ obtained by decreasing $g_e$ by one for every $e\in P$ has even entries, its total size $N'=N-d$ satisfies $1\le N'<N$ and $N'\equiv1-\eps\pmod{2}$, and each $\mathbf g'$ arises in this way from at most $j$ vectors $\mathbf g$.
+\end{lemma}
+
+\begin{proof}
+Let $O$ be the set of gaps of odd length. At an ordinary vertex $v$ of $\mathcal F$, the number of edges of $O$ incident to $v$ is congruent to $L_v$ modulo $2$, hence even. Fix a tree $T$ of $\mathcal F$; by Lemma~\ref{lem:forest}, it has exactly two roots, one in each layer. The degrees in $O\cap T$ have an even sum, so the two roots of $T$ have degrees of the same parity in $O\cap T$. If both are even, then all degrees in $O\cap T$ are even; since a forest has no nonempty subgraph with all degrees even, $O\cap T$ is empty. If both are odd, the same argument, applied to the symmetric difference of $O\cap T$ and the path $P_T$ between the two roots, shows that $O\cap T=P_T$. Since $\mathcal F$ is bipartite between lower and upper regions, $P_T$ has odd length. On the other hand,
+\[
+  |O|\equiv\sum_eg_e=N-k\equiv(j+1)-j\equiv1\pmod{2},
+\]
+so an odd number of trees satisfy $O\cap T=P_T$. There are $j\le2$ trees, so exactly one tree does, and we let $P$ be the path between its two roots, which we call its \emph{root path}. Its length $d$ is odd, and at most $k$, the number of edges of $\mathcal F$.
+
+Every gap of $P$ has odd, hence positive, length, so the entries of $\mathbf g'$ are even and nonnegative. Its total size is $N'=N-d=k+\sum_eg'_e\ge k\ge1$, and $N'\equiv N-1\equiv1-\eps\pmod{2}$. Finally, the reduced pair determines $\mathcal F$ and its $j$ root paths, so $\mathbf g$ is recovered from $\mathbf g'$ and from the choice of the tree containing $P$.
+\end{proof}
+
+\begin{example}
+Let $j=2$ and $k=6$, with kept sites $1,\dots,6$ in clockwise order and gap $e_i$ just after site $i$. Take the lower word ${-}{-}{+}{+}{-}{-}$, with ports at $1,2$ and arcs $(3,6)$, $(4,5)$, and the upper word ${-}{-}{-}{-}{+}{+}$, with ports at $3,4$ and arcs $(6,1)$, $(5,2)$. The two through paths visit $1,6,3$ and $2,5,4$, from bottom to top. As shown in Figure~\ref{fig:forest}, the root path of the first tree consists of the gaps $e_1,e_5,e_3$, and the root path of the second tree is the single gap $e_2$. Hence the gap vectors $(1,0,1,0,1,0)$, of size $N=9$, and $(0,1,0,0,0,0)$, of size $N=7$, both reduce to the zero vector, of size $N'=6$. This is how the factor $j=2$ arises.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  %---------------------------------------------------
+  % Left panel: the reduced pair (k=6, j=2)
+  %---------------------------------------------------
+  \begin{scope}[shift={(0,0)}]
+    \def\Rin{0.58}
+    \def\Rmid{1.32}
+    \def\Rout{2.05}
+
+    % Boundary circles and circle of sites
+    \draw[black!42,line width=0.65pt] (0,0) circle (\Rin);
+    \draw[black!42,line width=0.65pt] (0,0) circle (\Rout);
+    \draw[black!35,line width=0.65pt] (0,0) circle (\Rmid);
+
+    % Odd root path: gaps e_1 (120->60), e_3 (0->-60), e_5 (-120->-180)
+    \draw[black,line width=2.4pt] (120:\Rmid) arc (120:60:\Rmid);
+    \draw[black,line width=2.4pt] (0:\Rmid) arc (0:-60:\Rmid);
+    \draw[black,line width=2.4pt] (-120:\Rmid) arc (-120:-180:\Rmid);
+
+    % Lower ports (inward) at 1 (120) and 2 (60)
+    \draw[black!72,line width=0.95pt] (120:\Rmid) -- (120:\Rin);
+    \draw[black!72,line width=0.95pt] (60:\Rmid) -- (60:\Rin);
+    \fill[black!75] (120:\Rin) circle (1.9pt);
+    \fill[black!75] (60:\Rin) circle (1.9pt);
+
+    % Upper ports (outward) at 3 (0) and 4 (-60)
+    \draw[black!72,line width=0.95pt] (0:\Rmid) -- (0:\Rout);
+    \draw[black!72,line width=0.95pt] (-60:\Rmid) -- (-60:\Rout);
+    \fill[black!75] (0:\Rout) circle (1.9pt);
+    \fill[black!75] (-60:\Rout) circle (1.9pt);
+
+    % Lower arcs inside: (4,5) from -60 to -120; (3,6) from 0 to -180
+    \draw[black!72,line width=0.95pt] (-60:\Rmid) .. controls (-72:1.05) and (-108:1.05) .. (-120:\Rmid);
+    \draw[black!72,line width=0.95pt] (0:\Rmid) .. controls (-8:0.84) and (-18:0.82) .. (-30:0.82)
+      arc (-30:-150:0.82) .. controls (-162:0.82) and (-172:0.84) .. (-180:\Rmid);
+
+    % Upper arcs outside: (6,1) from 180 to 120; (5,2) from 240 around to 60
+    \draw[black!72,line width=0.95pt] (180:\Rmid) .. controls (168:1.64) and (132:1.64) .. (120:\Rmid);
+    \draw[black!72,line width=0.95pt] (240:\Rmid) .. controls (235:1.82) and (225:1.86) .. (210:1.86)
+      arc (210:90:1.86) .. controls (75:1.86) and (65:1.82) .. (60:\Rmid);
+
+    % Gap labels
+    \node[font=\scriptsize\bfseries,text=black] at (90:1.55) {$e_1$};
+    \node[font=\scriptsize,text=black!65] at (30:1.55) {$e_2$};
+    \node[font=\scriptsize\bfseries,text=black] at (-30:1.55) {$e_3$};
+    \node[font=\scriptsize,text=black!65] at (-90:1.55) {$e_4$};
+    \node[font=\scriptsize\bfseries,text=black] at (-150:1.55) {$e_5$};
+    \node[font=\scriptsize,text=black!65] at (150:1.05) {$e_6$};
+
+    % Kept sites
+    \foreach \lab/\ang in {1/120, 2/60, 3/0, 4/-60, 5/-120, 6/180} {
+      \node[circle,draw=black!85,fill=white,line width=0.8pt,minimum size=14pt,inner sep=0pt,font=\scriptsize\bfseries] at (\ang:\Rmid) {\lab};
+    }
+  \end{scope}
+
+  %---------------------------------------------------
+  % Right panel: the forest of gaps (two trees)
+  %---------------------------------------------------
+  \begin{scope}[shift={(4.1,0)}]
+    \tikzset{
+      root/.style={rectangle,draw=black,fill=black,minimum size=7.5pt,inner sep=0pt},
+      ord/.style={circle,draw=black!85,fill=white,line width=0.85pt,minimum size=8.5pt,inner sep=0pt},
+      hi/.style={black,line width=1.9pt},
+      altroot/.style={black!80,line width=1.0pt,densely dashed},
+      lo/.style={black!48,line width=0.8pt}
+    }
+
+    % First tree
+    \node[root] (L1)  at (0, 0.95) {};
+    \node[ord]  (U52) at (1.85, 0.95) {};
+    \node[ord]  (L36) at (3.70, 0.95) {};
+    \node[root] (U1)  at (5.55, 0.95) {};
+
+    \draw[hi] (L1)  -- node[above=2pt,font=\scriptsize\bfseries,text=black]{$e_1$} (U52);
+    \draw[hi] (U52) -- node[above=2pt,font=\scriptsize\bfseries,text=black]{$e_5$} (L36);
+    \draw[hi] (L36) -- node[above=2pt,font=\scriptsize\bfseries,text=black]{$e_3$} (U1);
+
+    \node[below=4pt of L1,font=\scriptsize,text=black] {Lower root};
+    \node[below=4pt of U1,font=\scriptsize,text=black] {Upper root};
+
+    % Second tree
+    \node[ord]  (U61) at (0, -0.55) {};
+    \node[root] (L2)  at (1.85, -0.55) {};
+    \node[root] (U2)  at (3.70, -0.55) {};
+    \node[ord]  (L45) at (5.55, -0.55) {};
+
+    \draw[lo]      (U61) -- node[above=2pt,font=\scriptsize,text=black!65]{$e_6$} (L2);
+    \draw[altroot] (L2)  -- node[above=2pt,font=\scriptsize,text=black]{$e_2$} (U2);
+    \draw[lo]      (U2)  -- node[above=2pt,font=\scriptsize,text=black!65]{$e_4$} (L45);
+
+    \node[below=4pt of L2,font=\scriptsize,text=black] {Lower root};
+    \node[below=4pt of U2,font=\scriptsize,text=black] {Upper root};
+
+    % Legend
+    \node[root,minimum size=6pt] at (0.1,-1.65) {};
+    \node[anchor=west,font=\scriptsize,text=black!80] at (0.3,-1.65) {Root};
+    \node[ord,minimum size=6.5pt] at (2.25,-1.65) {};
+    \node[anchor=west,font=\scriptsize,text=black!80] at (2.45,-1.65) {Ordinary region};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: the reduced pair of the example following Lemma~\ref{lem:odd}, with the lower layer inside the circle of sites; the gaps $e_1,e_3,e_5$ are drawn thick. Right: its forest of gaps, which has two trees. The thick edges $e_1,e_5,e_3$ form the root path of the first tree; they carry the odd gaps of $\mathbf g=(1,0,1,0,1,0)$, of size $N=9$. The dashed edge $e_2$ is the root path of the second tree; it carries the odd gap of $\mathbf g=(0,1,0,0,0,0)$, of size $N=7$.}
+\label{fig:forest}
+\end{figure}
+
+\subsection*{Comparing the weights}
+We now check that removing one site from each gap of $P$ does not decrease the weight, once the factor $N$ in~\eqref{eq:rooted} is taken into account. We need two elementary estimates.
+
+\begin{lemma}[Monotonicity and ratios]\label{lem:A-b}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,widest=ii]
+\item For every integer $a\ge0$ and every $z\in(0,1]$,
+\begin{equation}\label{eq:A-mono}
+  A_{2a+1}(z)\le A_{2a}(z).
+\end{equation}
+\item For every odd integer $L\ge1$ and every integer $a\ge1$,
+\begin{equation}\label{eq:ratios}
+  \frac{A_{L-1}(1)}{A_L(1)}=1+\frac1L, \qquad \frac{b_{a-1}}{b_a}=1+\frac{3}{2a-1}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Reversing a word and negating its letters maps the words of length $L$ which end at their minimum onto the paths $(S_0,\dots,S_L)$ of simple random walk started at $S_0=0$ which stay nonnegative, and $-\sum_iw_i$ becomes the final height $S_L$. Hence $A_L(z)=\EE[z^{S_L};\,\min_{t\le L}S_t\ge0]$. Conditioning on the last step, and noting that a step down from height $0$ at time $2a$ is forbidden and has probability $\frac12b_a$, we get
+\begin{equation}\label{eq:last-step}
+  A_{2a+1}(z)=\tfrac12\bigl(z+z^{-1}\bigr)A_{2a}(z)-\tfrac{1}{2z}\,b_a.
+\end{equation}
+Therefore~\eqref{eq:A-mono} is equivalent to $(1-z)^2A_{2a}(z)\le b_a$. This is clear for $z=1$. For $z\in(0,1)$, the reflection principle across $-1$ gives, for every integer $i\ge0$,
+\[
+  [z^{2i}]A_{2a}(z)=4^{-a}\Bigl(\binom{2a}{a+i}-\binom{2a}{a+i+1}\Bigr)=4^{-a}\,\frac{2i+1}{a+i+1}\binom{2a}{a+i}\le(2i+1)\,b_a,
+\]
+and therefore
+\[
+  (1-z)^2A_{2a}(z)\le b_a(1-z)^2\sum_{i\ge0}(2i+1)z^{2i}=b_a\,\frac{(1-z)^2(1+z^2)}{(1-z^2)^2}=b_a\,\frac{1+z^2}{(1+z)^2}\le b_a.
+\]
+
+For~(ii), summing the coefficients above at $z=1$ gives $A_{2c}(1)=4^{-c}\binom{2c}{c}=(c+1)\,b_c$. For $L=2c+1$, \eqref{eq:last-step} at $z=1$ then gives
+\[
+  A_L(1)=A_{2c}(1)-\tfrac12b_c=\Bigl(1-\frac{1}{2(c+1)}\Bigr)A_{2c}(1)=\frac{L}{L+1}\,A_{L-1}(1).
+\]
+The second identity follows from the definition of $b_a$:
+\[
+  \frac{b_{a-1}}{b_a}=4\cdot\frac{a+1}{a}\cdot\binom{2a-2}{a-1}\Big/\binom{2a}{a}=\frac{2(a+1)}{2a-1}=1+\frac{3}{2a-1}.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[The reduction does not decrease the weight]\label{lem:NW}
+In the setting of Lemma~\ref{lem:odd}, let $W$ and $W'$ be the weights~\eqref{eq:W} of $\mathbf g$ and $\mathbf g'$. Then $NW\le N'W'$.
+\end{lemma}
+
+\begin{proof}
+Only the regions on $P$ see their lengths change, and we use Lemma~\ref{lem:A-b} for each of them. The lower root of $P$ loses one letter from an odd length, so its factor does not decrease, by~\eqref{eq:A-mono}. The upper root loses one letter from an odd length $L$, so its factor is multiplied by $1+1/L$, by~\eqref{eq:ratios}. Each of the $d-1$ interior vertices of $P$ is an ordinary region incident to two edges of $P$; it loses two letters from an even length $2a\ge2$, so its factor is multiplied by $1+3/(2a-1)>1+1/(2a)$, again by~\eqref{eq:ratios}. Every region has length at most $N-k=\sum_eg_e$, which is positive since it is odd. By Bernoulli's inequality, and since $d\le k$,
+\[
+  \frac{W'}{W}\ge\Bigl(1+\frac{1}{N-k}\Bigr)^d\ge1+\frac{d}{N-k}\ge1+\frac{d}{N-d}=\frac{N}{N'}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:finite}]
+By~\eqref{eq:rooted} and Lemma~\ref{lem:weight},
+\[
+  S_{j,\eps}(X,y)=\sum_{\substack{1\le N\le X\\ N\equiv\eps\Mod{2}}}\ \sum_{(\varrho,\,\mathbf g)}\frac{N\,W(\varrho,\mathbf g)}{j},
+\]
+where the inner sum runs over the reduced pairs $\varrho$ and the gap vectors $\mathbf g$ of total size $N$ for which every ordinary region has even length, and $W(\varrho,\mathbf g)$ is the weight~\eqref{eq:W}. By Lemmas~\ref{lem:odd} and~\ref{lem:NW}, each term is at most the term $N'\,W(\varrho,\mathbf g')/j$ of the same expansion of $S_{j,1-\eps}(X,y)$, where $N'<N\le X$, and each term of $S_{j,1-\eps}(X,y)$ is used at most $j$ times in this way. Since all terms are nonnegative, this proves~\eqref{eq:finite}.
+\end{proof}
+
+%=======================================================================
+\section{A fixed number of lower ports}\label{sec:upper}
+%=======================================================================
+
+In this section we let $N\to\infty$ while the number $r$ of lower ports stays fixed, and we prove the following upper bound.
+
+\begin{proposition}\label{prop:upper}
+Let $\eps\in\{0,1\}$, $j\in\{1,2\}$ and $h\in\Z_{\ge0}$, and assume that $E_\eps\le h$ almost surely. Then, for every fixed $r\ge1$ with $r\equiv\eps\pmod{2}$, we have $\PP_{N,r}(M>h)\to0$ as $N\to\infty$ with $N\equiv r\pmod{2}$, and consequently
+\begin{equation}\label{eq:upper}
+  \limsup_{\substack{N\to\infty\\ N\equiv r\Mod{2}}}\EE_{N,r}\binom Mj\le\binom hj.
+\end{equation}
+\end{proposition}
+
+The lower word consists of $r$ ports separated by $r$ Dyck words of total length $N-r$. When $N$ is large, typically one of these Dyck words has length $N-O(1)$ while the others stay bounded. Seen from the ports, the annulus then looks like the infinite model $G_\eps$, modified on a finite window. Let us make this precise.
+
+Let $C_b=\frac{1}{b+1}\binom{2b}{b}$ be the $b$-th Catalan number. Under $\PP_{N,r}$, choose one of the $r$ lower ports uniformly at random, and rotate both words so that it sits at site $1$. This does not change $M$, and the upper word remains uniform among words of negative sum, independently of the lower one. We denote by $D_1,\dots,D_r$ the Dyck words between consecutive lower ports, $D_i$ being the one which follows the $i$-th port.
+
+\begin{lemma}[One giant Dyck word]\label{lem:giant}
+After this rotation, the lower word is uniform among the $\frac rN\binom{N}{(N-r)/2}$ words of length $N$ and sum $-r$ with a port at site $1$; equivalently, $(D_1,\dots,D_r)$ is uniform among the $r$-tuples of Dyck words of total length $N-r$. Fix $i_0\in\{1,\dots,r\}$ and, for $i\ne i_0$, Dyck words $d_i$ of total length $2a$. Then, as $N\to\infty$ with $N\equiv r\pmod{2}$,
+\begin{equation}\label{eq:giant}
+  \PP_{N,r}\bigl(D_i=d_i\text{ for every }i\ne i_0\bigr)=\frac{N\,C_{(N-r)/2-a}}{r\binom{N}{(N-r)/2}}\longrightarrow\frac1r\,2^{1-r}\,4^{-a},
+\end{equation}
+and these limits sum to $1$ over all choices of $i_0$ and $(d_i)_{i\ne i_0}$.
+\end{lemma}
+
+\begin{proof}
+Counting the pairs formed by a word of sum $-r$ and one of its ports, and using rotations, we see that exactly $\frac rN\binom{N}{(N-r)/2}$ words have a port at site $1$. Each of them is obtained from exactly $N$ such pairs, one for each rotation, so the rotated word is uniform among them. Read from site $1$, such a word is $(-1)D_1(-1)D_2\cdots(-1)D_r$, which gives the bijection with $r$-tuples of Dyck words.
+
+Write $N=2n+r$. Once $D_i=d_i$ is prescribed for $i\ne i_0$, the word $D_{i_0}$ is an arbitrary Dyck word of length $2(n-a)$, which gives the formula in~\eqref{eq:giant}. As $n\to\infty$ with $r$ and $a$ fixed, Stirling's formula gives
+\[
+  C_{n-a}\sim\frac{4^{n-a}}{\sqrt\pi\,n^{3/2}}, \qquad \frac{r}{2n+r}\binom{2n+r}{n}\sim\frac{r}{2n}\cdot\frac{2^r4^n}{\sqrt{\pi n}}=\frac{r\,2^{r-1}4^n}{\sqrt\pi\,n^{3/2}},
+\]
+whence the limit in~\eqref{eq:giant}. Summing over $i_0$ and over the $(r-1)$-tuples of Dyck words, and using $\sum_{b\ge0}C_b4^{-b}=2$, we get $r\cdot\frac1r\,2^{1-r}\cdot2^{r-1}=1$.
+\end{proof}
+
+Fix $L_0\ge1$. We call \emph{bounded case} any choice of $i_0$ and of Dyck words $(d_i)_{i\ne i_0}$ of lengths at most $L_0$, identified with the event $\{D_i=d_i\text{ for every }i\ne i_0\}$. For $N>r+rL_0$, the word $D_{i_0}$ is then the only one of $D_1,\dots,D_r$ longer than $L_0$, so distinct bounded cases are disjoint events. By Lemma~\ref{lem:giant}, the total probability of the bounded cases converges as $N\to\infty$, and its limit tends to $1$ as $L_0\to\infty$. (For $r=1$ there is a single case, of probability $1$.)
+
+Now fix a bounded case, with $(d_i)_{i\ne i_0}$ of total length $2a$. Rotate once more, so that the port following $D_{i_0}$ sits at site $0$, and identify the sites, modulo $N$, with $\{-\lfloor N/2\rfloor,\dots,\lceil N/2\rceil-1\}$. The $r$ lower ports and the $r-1$ short Dyck words then occupy the fixed window $J=\{0,\dots,r+2a-1\}$, and the remaining $2b=N-r-2a$ sites carry $D_{i_0}$, which is uniform among Dyck words of length $2b$. The first sites of $D_{i_0}$ lie just to the right of $J$, and its last sites just to the left.
+
+\begin{lemma}[Local limit]\label{lem:local}
+Condition on a bounded case, and let $N\to\infty$ with $N\equiv r\pmod{2}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,widest=ii]
+\item The lower matching on $\Z\setminus J$ converges locally to the first-return matching of i.i.d.\ uniform signs on $\Z\setminus J$, viewed as an ordered set.
+\item Independently, the upper matching converges locally to the first-return matching of i.i.d.\ uniform signs on $\Z$.
+\end{enumerate}
+Here local convergence means convergence in distribution of the partners of any finite set of sites.
+\end{lemma}
+
+\begin{proof}
+(i) The matching of a uniform Dyck word of length $2b$ is a uniform noncrossing perfect matching of $2b$ points on a circle. Prescribe a finite set $\mathcal E$ of pairs of sites of $\Z\setminus J$, possibly straddling $J$ (in the ordered set $\Z\setminus J$, the sites $-1$ and $r+2a$ are consecutive). We may assume that these pairs are disjoint and noncrossing, and that each interval of $\Z\setminus J$ spanned by one of them contains an even number of sites; otherwise $\mathcal E$ has probability zero in both models, for $b$ large. Let $2c$ be the total number of sites in the outermost of these intervals, and let $a_0$ be the number of noncrossing perfect matchings of these sites containing $\mathcal E$ and pairing each outermost interval within itself. For $b$ large, planarity forces these intervals to be matched internally, while the remaining $2(b-c)$ points can be matched in any noncrossing way. The probability that all pairs of $\mathcal E$ are matched is therefore
+\[
+  \frac{a_0\,C_{b-c}}{C_b}\xrightarrow[b\to\infty]{}a_0\,4^{-c}.
+\]
+For i.i.d.\ signs on $\Z\setminus J$ this probability is also $a_0\,4^{-c}$, since each outermost interval must then carry a Dyck word, and each noncrossing matching of it corresponds to a unique Dyck word. By inclusion--exclusion, the joint law of finitely many pair indicators converges. Since $\sum_{x'}\PP(x\text{ is paired with }x')=1$ for the i.i.d.\ matching, no mass escapes to infinity, and the partners converge in distribution. Note that the test only involves unoriented pairs: an arc of $D_{i_0}$ straddling $J$ is oriented the other way on the ordered set $\Z\setminus J$, which does not matter.
+
+(ii) The rotations only depend on the lower layer and on the choice of a port, so the upper word remains uniform among words of negative sum, and independent of the lower one. Under this law, a fixed string of $L$ signs with sum $\lambda$, at fixed positions, has probability $2^{-L}\PP(S_{N-L}<-\lambda)/u_N\to2^{-L}$, where $S$ is a simple random walk; so the upper signs on any finite set converge in law to i.i.d.\ signs. To see that the matching converges as well, fix $K'\ge1$ and $\eta'>0$. By recurrence there is $R>K'$ such that, for i.i.d.\ signs, every site of $[-K',K']$ has its partner in $[-R,R]$ with probability at least $1-\eta'$. This event only depends on the signs in $[-R,R]$, and on it the partners of the sites of $[-K',K']$ in the circular word are the same as for i.i.d.\ signs; in particular, none of these sites is an upper port. Letting $N\to\infty$ and then $\eta'\to0$ gives~(ii).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:upper}]
+Fix a bounded case and let $G_{\mathrm{lim}}$ be the limiting graph given by Lemma~\ref{lem:local}. Its vertex set is $\Z$; the $r$ lower ports of $J$ are its only vertices of degree $1$; the lower edges inside $J$ are those of the fixed words $d_i$, $i\ne i_0$; and the lower matching on $\Z\setminus J$ and the upper matching on $\Z$ are independent first-return matchings of i.i.d.\ signs.
+
+Let us pair the lower ports of $J$ two by two, in order, leaving the first one (at site $0$) alone when $r$ is odd, and add these $\lfloor r/2\rfloor$ lower edges. This amounts to replacing the signs of each pair of successive ports by $(+1,-1)$, which turns the lower word on $J$ (on $J\setminus\{0\}$ when $\eps=1$) into a fixed Dyck word. Inserting a Dyck word on an interval does not affect the first-return matching of its complement, so the completed graph has the law of $G_\eps$ conditioned on the event, of positive probability, that its lower signs on $J$ (on $J\setminus\{0\}$ when $\eps=1$) form this Dyck word. Hence the completed graph has at most $h$ ends almost surely.
+
+Removing finitely many edges does not change the number of ends: a cycle becomes finite paths, a ray becomes a ray and finite paths, and a bi-infinite path becomes two rays and finite paths. Hence $G_{\mathrm{lim}}$ has at most $h$ ends. Each lower port of $J$ has degree $1$ in $G_{\mathrm{lim}}$, so its component is either a ray or a finite path ending at another lower port of $J$. Consequently, at least $r-h$ lower ports of $J$ are joined in pairs by finite paths of $G_{\mathrm{lim}}$.
+
+Given $\beta>0$, choose $R$ so large that, with probability at least $1-\beta$, at least $r-h$ lower ports of $J$ are joined in pairs by paths of $G_{\mathrm{lim}}$ contained in $[-R,R]$. This event depends on the partners of finitely many sites, so by Lemma~\ref{lem:local} it has probability at least $1-2\beta$ in the annulus, conditionally on the bounded case, for $N$ large enough. On this event, at least $r-h$ lower ports lie on paths which return to the inner boundary, so $M\le h$. Hence $\PP_{N,r}(M>h\mid\text{bounded case})\to0$. There are finitely many bounded cases, and their total probability is asymptotically as close to $1$ as we wish, so $\PP_{N,r}(M>h)\to0$. This is the first assertion. Since $M\le r$ by~\eqref{eq:M-parity},
+\[
+  \EE_{N,r}\binom Mj\le\binom hj+\binom rj\,\PP_{N,r}(M>h),
+\]
+and letting $N\to\infty$ gives~\eqref{eq:upper}.
+\end{proof}
+
+This argument gives only an upper bound on $M$. Local convergence alone would allow two rays of $G_{\mathrm{lim}}$, if present, to join far away in the annulus.
+
+%=======================================================================
+\section{Inserting a window with many ends}\label{sec:lower}
+%=======================================================================
+
+We now bound the mass of annuli with $M<m$ under $\nu_{X,r}$, uniformly in the cutoff $X$.
+
+\begin{proposition}\label{prop:lower}
+Let $\eps\in\{0,1\}$ and $m\in\Z_{\ge1}$, and assume that $\PP(E_\eps\ge m)>0$. Then
+\begin{equation}\label{eq:lower}
+  \lim_{\substack{r\to\infty\\ r\equiv\eps\Mod{2}}}\ \sup_{X\ge1}\ \nu_{X,r}(M<m)=0.
+\end{equation}
+\end{proposition}
+
+Note that~\eqref{eq:lower} bounds a mass and not a probability: we do not divide by $Z_{X,r}$, which is small when $X$ is small compared with $r^2$. The idea is to insert into the annulus a fixed window of the infinite model in which $m$ ends are likely, and to control the law of the two half-lines outside the window uniformly in the window, in $r$ and in $X$.
+
+\subsection*{Choosing the window}
+For a finite interval $I\ni0$, let $b(I)$ be the number of ends of the infinite components of $G_\eps$ which meet $I$: two for each bi-infinite path meeting $I$, and, when $\eps=1$, one for the ray starting at $0$. Following each of these ends from its last visit to $I$, we obtain $b(I)$ vertex-disjoint rays in $\Z\setminus I$, which leave $I$ through distinct edges and never come back.
+
+\begin{lemma}[A good window]\label{lem:window}
+Assume that $\PP(E_\eps\ge m)>0$, and let $\eta>0$. There exist a finite interval $I\ni0$ and a pattern $\omega_I$ of upper and lower signs on $I$ (with no lower sign at $0$ when $\eps=1$) such that $\PP(\omega|_I=\omega_I)>0$, the upper word of $\omega_I$ is a Dyck word, and
+\begin{equation}\label{eq:window}
+  \PP\bigl(b(I)<m\bigm|\omega|_I=\omega_I\bigr)<\eta.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The events $\{b([-a,a])\ge m\}$ increase to $\{E_\eps\ge m\}$ as $a\to\infty$, so we may fix $a$ with $\PP(b([-a,a])\ge m)>0$. By Lévy's martingale convergence theorem, the conditional probability of this event given the signs on $[-n,n]$ converges almost surely to its indicator as $n\to\infty$. Hence there are $n\ge a$ and a pattern $\omega_n$ on $[-n,n]$, of positive probability, such that
+\[
+  \PP\bigl(b([-a,a])\ge m\bigm|\omega|_{[-n,n]}=\omega_n\bigr)>1-\eta.
+\]
+
+We now enlarge $[-n,n]$ so that its upper word becomes a Dyck word. Let $x<-n$ be the largest integer with $H^+_x<\min_{-n\le y\le n}H^+_y$; it exists almost surely by recurrence. Then $x+1$ is an opening whose partner lies to the right of $n$, so some upper arc contains $[-n,n]$. Let $I$ be the smallest interval containing $[-n,n]$ whose endpoints are paired in the upper matching. Since the upper arcs containing $[-n,n]$ are nested, $I$ is well defined. Moreover, the event that $I$ is a given interval, with given signs on it, only depends on the signs on this interval: the upper word on $I$ must be a Dyck word whose height returns to $0$ only at the end, and minimality can be read inside $I$. These countably many events partition $\{\omega|_{[-n,n]}=\omega_n\}$ up to a null set, so one of them, say $\{I=[u,v],\ \omega|_{[u,v]}=\omega_I\}$, satisfies $\PP(b([-a,a])\ge m\mid I=[u,v],\ \omega|_{[u,v]}=\omega_I)>1-\eta$. Since the signs on $[u,v]$ decide whether $[u,v]$ is the interval $I$, this event is simply $\{\omega|_I=\omega_I\}$ with $I=[u,v]$. Finally $b(I)\ge b([-a,a])$ since $I\supseteq[-a,a]$, which gives~\eqref{eq:window}.
+\end{proof}
+
+\subsection*{Inserting the window into an annulus}
+Fix $I$ and $\omega_I$ as in Lemma~\ref{lem:window}. Since the upper word of $\omega_I$ is a Dyck word, $|I|$ is even. In the lower word of $\omega_I$ (which skips $0$ when $\eps=1$), the closings left unpaired precede the openings left unpaired; let $l$ and $t$ be their numbers, and $r_0=l+t$. Then $r_0\equiv|I|-\eps\equiv\eps\pmod{2}$. We fix $r\ge r_0+2$ with $r\equiv\eps\pmod{2}$, and set $p=(r-r_0)/2\ge1$.
+
+Starting from a pair $(w^-,w^+)$ of size $N\le X$ with lower sum $-r$, of mass $4^{-N}/\sqrt X$ under $\nu_{X,r}$, and with $s\ge1$ upper ports, we perform the two operations below. They involve auxiliary random choices, and we split the mass of each pair in proportion to the probabilities of these choices. Step~1 cuts the upper layer open at an upper port. Step~2 cuts the lower layer open and inserts $I$ among the lower ports, in such a way that the lower word becomes a Dyck word on the resulting interval.
+
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=*,align=left]
+\item \emph{Opening the upper layer.} Choose one of the $s$ upper ports uniformly at random, and rotate both words so that it sits at site $1$. The cut between sites $N$ and $1$ is called the \emph{seam}. Independently, choose $\kappa$ uniformly in $\{0,1,\dots,s\}$. The first $\kappa$ upper ports keep their closing sign, and the other $s-\kappa$ upper ports are turned into openings. Let $w^+_{\mathrm{lin}}$ be the resulting upper word, and $w^-_{\mathrm{rot}}$ the rotated lower word.
+\item \emph{Inserting $I$.} Let $x_1<\dots<x_r$ be the lower ports of $w^-_{\mathrm{rot}}$. Insert $I$, with its pattern $\omega_I$ in both layers, just after site $n_L=x_{p+l}$, and let $n_R=N-n_L\ge1$ be the number of sites to the right of $I$. In the lower layer, turn the first $p+l$ ports $x_1,\dots,x_{p+l}$ into openings, and keep the other $p+t$ ports as closings. Let $q\ge0$ be the number of lower arcs of $w^-_{\mathrm{rot}}$ which cross the seam, going from an opening after $x_r$ to a closing before $x_1$, and reverse the signs of both endpoints of each of these arcs. All other lower signs are unchanged.
+\end{enumerate}
+
+Let $\widehat I$ be the resulting interval of $N+|I|$ sites: the \emph{left block} of $n_L$ sites, then $I$, then the \emph{right block} of $n_R$ sites. The lower layer is illustrated in Figure~\ref{fig:insertion}. Let us check that the upper matching keeps the arcs of the annulus and pairs $I$ internally, and that the lower word on $\widehat I$ is a Dyck word.
+
+\emph{Upper layer.} Since site $1$ is an upper port and no arc encloses a port, no upper arc crosses the seam. In $w^+_{\mathrm{lin}}$ the $\kappa$ unpaired closings precede the $s-\kappa$ unpaired openings, so the linear matching keeps all the circular upper arcs and leaves exactly the $s$ former ports unpaired. Inserting the Dyck upper word of $I$ does not change this, and pairs the sites of $I$ among themselves.
+
+\emph{Lower layer.} An arc crossing the seam encloses no port, so its closing lies in $[1,x_1)$ and its opening in $(x_r,N]$; every other lower arc lies strictly on one side of $x_{p+l}$. After erasing the untouched Dyck subwords, the lower word on $\widehat I$ reads: $q+p+l$ openings, then $l$ closings and $t$ openings in $I$, then $p+t+q$ closings. It is therefore a Dyck word (skipping $0$ when $\eps=1$), and its matching is as follows. The $l$ closings of $I$ are paired with the ports $x_{p+1},\dots,x_{p+l}$, and the $t$ openings of $I$ with the ports $x_{p+l+1},\dots,x_{p+l+t}$. The remaining ports are paired in nested order, $x_i$ with $x_{r+1-i}$ for $i\le p$. Finally, the $q$ reversed arcs pair the same sites as before, but now pass over $I$ and over all the ports.
+
+We then complete the configuration outside $\widehat I$ by fresh i.i.d.\ signs in both layers, identifying the sites of $I$ with their original positions in $\Z$, so that $0\in I$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  scale=1.02,
+  portnode/.style={circle,draw=black,fill=white,line width=0.8pt,minimum size=16pt,inner sep=0pt,font=\footnotesize},
+  revnode/.style={circle,draw=black,fill=black!12,line width=0.95pt,minimum size=16pt,inner sep=0pt,font=\footnotesize\bfseries},
+  inode/.style={circle,draw=black,fill=white,line width=0.95pt,minimum size=16pt,inner sep=0pt,font=\footnotesize\bfseries}
+]
+  % Shaded inserted interval
+  \fill[black!6,rounded corners=2.5pt] (4.35,-0.55) rectangle (6.65,0.68);
+  \draw[black!38,rounded corners=2.5pt,line width=0.6pt] (4.35,-0.55) rectangle (6.65,0.68);
+
+  % Zone labels
+  \node[font=\footnotesize,text=black!75]         at (2.0,0.96) {Left block};
+  \node[font=\footnotesize\bfseries,text=black]   at (5.5,0.96) {Window $I$};
+  \node[font=\footnotesize,text=black!75]         at (9.0,0.96) {Right block};
+
+  % Baseline
+  \draw[black!32,line width=0.6pt] (0.3,0) -- (10.7,0);
+
+  % Arcs below the line
+  % Reversed arc which used to cross the seam: 1 to 6 (dashed)
+  \draw[black,line width=1.35pt,dashed] (1,0) .. controls (1,-2.25) and (10,-2.25) .. (10,0);
+  % Ports paired around I: 2 to 5
+  \draw[black!65,line width=1.05pt] (2.25,0) .. controls (2.25,-1.55) and (8.75,-1.55) .. (8.75,0);
+  % Ports paired with I: 3 to its closing, its opening to 4
+  \draw[black,line width=1.35pt] (3.5,0) .. controls (3.5,-0.88) and (4.9,-0.88) .. (4.9,0);
+  \draw[black,line width=1.35pt] (6.1,0) .. controls (6.1,-0.88) and (7.5,-0.88) .. (7.5,0);
+
+  % Exterior sites (1..6) and the two unpaired letters of I
+  \node[revnode]  at (1.0,0)  {1};
+  \node[portnode] at (2.25,0) {2};
+  \node[portnode] at (3.5,0)  {3};
+  \node[inode]    at (4.9,0)  {$-$};
+  \node[inode]    at (6.1,0)  {$+$};
+  \node[portnode] at (7.5,0)  {4};
+  \node[portnode] at (8.75,0) {5};
+  \node[revnode]  at (10.0,0) {6};
+
+  % New signs above the exterior sites
+  \node[above=3pt,font=\scriptsize,text=black]    at (1.0,0.22)  {$+$};
+  \node[above=3pt,font=\scriptsize,text=black!75] at (2.25,0.22) {$+$};
+  \node[above=3pt,font=\scriptsize,text=black]    at (3.5,0.22)  {$+$};
+  \node[above=3pt,font=\scriptsize,text=black]    at (7.5,0.22)  {$-$};
+  \node[above=3pt,font=\scriptsize,text=black!75] at (8.75,0.22) {$-$};
+  \node[above=3pt,font=\scriptsize,text=black]    at (10.0,0.22) {$-$};
+\end{tikzpicture}
+\caption{The lower layer after Step~2, for $l=t=1$, $p=1$ and $q=1$. The untouched Dyck subwords are omitted, and the new signs are indicated above the sites of the two blocks; the ports are $x_1,\dots,x_4=2,3,4,5$. The dashed arc between sites $6$ and $1$ used to cross the seam; after reversal it passes over $I$ and over all the ports. Ports $2$ and $5$ are paired around $I$, and ports $3$ and $4$ are paired with the unpaired closing and opening of $I$.}
+\label{fig:insertion}
+\end{figure}
+
+The point of this construction is that every end counted by $b(I)$ must use a through path of the original annulus to escape from $\widehat I$.
+
+\begin{lemma}[Each end uses a through path]\label{lem:b-M}
+Let $M$ be the number of through paths of the annulus $(w^-,w^+)$. For every completion outside $\widehat I$ for which the upper matching of $\Z$ and the lower matching of $\Z$ (of $\Z\setminus\{0\}$ when $\eps=1$) are perfect, the resulting configuration of $G_\eps$ satisfies
+\begin{equation}\label{eq:b-M}
+  b(I)\le M.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The upper word on $I$ and the lower word on $\widehat I$ are Dyck words, so no upper edge leaves $I$ and no lower edge leaves $\widehat I$. Let $T_1,\dots,T_{b(I)}$ be the rays introduced before Lemma~\ref{lem:window}, each starting at its last exit from $I$. The edge through which $T_i$ leaves $I$ is a lower edge, so the first vertex $u_i$ of $T_i$ is one of the ports $x_{p+1},\dots,x_{p+l+t}$. Since $T_i$ is infinite and $\widehat I$ is finite, $T_i$ eventually leaves $\widehat I$; let $v_i$ be its last vertex before it first does so. This exit uses an upper edge, so $v_i$ is one of the $s$ upper ports of the original annulus.
+
+Let $\gamma_i$ be the part of $T_i$ between $u_i$ and $v_i$; it lies in $\widehat I\setminus I$. Each of its edges is an upper arc of the original annulus, a lower arc of the original annulus (recall that the $q$ reversed arcs pair the same sites as before), or one of the $p$ new lower edges, which join two lower ports of the original annulus. Let $z_i$ be the last lower port of the original annulus on $\gamma_i$; it exists since $u_i$ is one. If $z_i=v_i$, this site carries both a lower and an upper port, so it is a through path by itself. Otherwise, the part of $\gamma_i$ from $z_i$ to $v_i$ uses no new edge, since a new edge would lead to a later lower port; so it is a through path of the original annulus. The rays $T_i$ are disjoint outside $I$, so we obtain $b(I)$ distinct through paths.
+\end{proof}
+
+\subsection*{The law outside the window}
+We shall compare the law of the completed configuration outside $I$ with i.i.d.\ signs, through its density. The mass of a pair is split among the $s(s+1)$ outcomes of Step~1, so a pair with at least of order $\sqrt N$ upper ports contributes little to the density at any given configuration; and the density will involve one term for each value of $q$. We therefore discard the outcomes of Step~1 with few upper ports or many reversed arcs, and check that they carry little mass.
+
+Fix $\delta\in(0,1)$ and $K\ge1$. We say that an outcome of Step~1 is \emph{retained} if
+\[
+  s\ge\delta\sqrt N \qquad\text{and}\qquad q\le K\sqrt X,
+\]
+and \emph{discarded} otherwise.
+
+\begin{lemma}[Discarded mass]\label{lem:discard}
+For all $X,r\ge1$, $\delta\in(0,1)$ and $K\ge1$, the discarded mass is at most $4\delta+e^{-K^2}$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:Z-bound}, it suffices to bound the probability of being discarded under $\PP_{N,r}$, together with the choices of Step~1, for each $N\le X$ with $N\equiv r\pmod{2}$.
+
+For $s$, note that $u_N\ge1/4$: indeed $u_N=1/2$ for odd $N$, and $u_N=\frac12\bigl(1-2^{-N}\binom{N}{N/2}\bigr)\ge\frac14$ for even $N$. Since $p_N(s)\le1/\sqrt N$ for every $s$, we get
+\[
+  \PP_{N,r}\bigl(s<\delta\sqrt N\bigr)=\frac{1}{u_N}\sum_{1\le s<\delta\sqrt N}p_N(s)\le4\delta.
+\]
+
+For $q$, note that the rotation of Step~1 only depends on the upper layer, so $w^-_{\mathrm{rot}}$ is still uniform among the words of length $N$ and sum $-r$. Let $(h_0,\dots,h_N)$ be its height, read linearly from site $1$, with $h_0=0$ and $h_N=-r$. In this linear reading, $h_N-\min_ih_i$ openings remain unpaired at the end. When the circle is closed, they cross the seam and are paired with the first unpaired closings, while the last $r$ unpaired closings are the ports. Hence $q=-r-\min_ih_i$. For every integer $a\ge1$, reflecting the walk after its first visit to $-r-a$ gives
+\[
+  \PP(q\ge a)=\binom{N}{\frac{N-r}2-a}\Big/\binom{N}{\frac{N-r}2}.
+\]
+This vanishes if $a>(N-r)/2$. Otherwise it equals $\prod_{i=0}^{a-1}\frac{(N-r)/2-i}{(N+r)/2+i+1}$, and each factor is at most $1-\frac{2i+1}{N}\le\exp\bigl(-\frac{2i+1}{N}\bigr)$, because the denominator is at most $N$ and exceeds the numerator by $r+2i+1>2i+1$. Hence $\PP(q\ge a)\le e^{-a^2/N}$. Taking $a=\lfloor K\sqrt X\rfloor+1$ and using $N\le X$, we get $\PP(q>K\sqrt X)\le e^{-K^2}$.
+\end{proof}
+
+\subsection*{Masses of the inputs}
+The input of Step~2 is $\xi=(N,w^+_{\mathrm{lin}},w^-_{\mathrm{rot}})$. It determines the original pair up to rotation: the unpaired signs of $w^+_{\mathrm{lin}}$ are the $s$ former upper ports, and turning them all back into closings gives the rotated upper word, which has a port at site $1$. In particular, $\xi$ determines $s$, $\kappa$, $q$ and the number $M(\xi)$ of through paths of the original annulus. Rotating back in the $N$ possible ways, we see that $\xi$ receives mass from exactly $N$ pairs with a marked upper port, each of which sends it a fraction $\frac1s\cdot\frac{1}{s+1}$ of its mass $4^{-N}/\sqrt X$. Hence the mass of a retained input satisfies
+\begin{equation}\label{eq:wxi}
+  w_\xi=\frac{4^{-N}}{\sqrt X}\cdot\frac{N}{s(s+1)}\le\frac{4^{-N}}{\delta^2\sqrt X}.
+\end{equation}
+
+\subsection*{The density}
+Let $\Pext$ be the law of i.i.d.\ uniform upper and lower signs on $\Z\setminus I$; since $0\in I$, every site of $\Z\setminus I$ carries both signs, also when $\eps=1$. A retained input $\xi$ fixes the signs of the two blocks, that is, of the $n_L$ sites to the left of $I$ and of the $n_R$ sites to the right of $I$, in both layers. We denote by $B_\xi$ this cylinder event, so that $\Pext(B_\xi)=4^{-N(\xi)}$. Given $\xi$, the completed configuration outside $I$ has law $\Pext(\cdot\mid B_\xi)$. Therefore the retained mass is carried to the measure $\mu=\sum_\xi w_\xi\,\Pext(\cdot\mid B_\xi)$, the sum running over retained inputs, whose density is
+\[
+  \rho=\frac{d\mu}{d\Pext}=\sum_{\xi\text{ retained}}w_\xi\,4^{N(\xi)}\,\ind_{B_\xi}.
+\]
+
+To bound $\rho$, read the lower signs of $\Z\setminus I$ outwards from $I$, negating them on the left. On each side $\alpha\in\{L,R\}$ this gives a simple random walk started at $0$. Let $\tau^\alpha_i$ be its first hitting time of $-i$, with $\tau^\alpha_0=0$, and let $d^\alpha_i$ be the number of excursions above $-i$ which it completes between $\tau^\alpha_i$ and $\tau^\alpha_{i+1}$. At each visit to $-i$, the walk either steps down or starts an excursion which comes back almost surely, each with probability $1/2$. Hence $\Pext(d^\alpha_i=a)=2^{-a-1}$ for $a\ge0$, and
+\[
+  \Eext\bigl[(1+d^\alpha_i)^2\bigr]=\sum_{i'\ge1}i'^2\,2^{-i'}=6.
+\]
+Moreover, the two sides are independent.
+
+\begin{lemma}[An $L^2$ bound]\label{lem:L2}
+Almost surely under $\Pext$,
+\begin{equation}\label{eq:rho}
+  \rho\le\frac{1}{\delta^2\sqrt X}\sum_{q=0}^{\lfloor K\sqrt X\rfloor}\bigl(1+d^L_{l+p+q}\bigr)\bigl(1+d^R_{t+p+q}\bigr),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:L2}
+  \|\rho\|_{L^2(\Pext)}\le\frac{6(K+1)}{\delta^2},
+\end{equation}
+uniformly in the pattern $\omega_I$, in $r\ge r_0+2$ and in $X\ge1$.
+\end{lemma}
+
+\begin{proof}
+Fix a configuration outside $I$ for which all the hitting times $\tau^\alpha_i$ are finite, and fix $q\le K\sqrt X$. Consider a retained input $\xi$ with $q$ reversed arcs, whose event $B_\xi$ contains this configuration. By Step~2, the sites of the left block which are not paired within the block are $l+p+q$ openings, paired with $I$ or across $I$, and between them the block consists of Dyck words. Read outwards and negated, the left block therefore ends at its minimum, at level $-(l+p+q)$. Thus $n_L$ is one of the $1+d^L_{l+p+q}$ visits of the left walk to $-(l+p+q)$ during $[\tau^L_{l+p+q},\tau^L_{l+p+q+1})$. In the same way, $n_R$ is one of the $1+d^R_{t+p+q}$ visits of the right walk to $-(t+p+q)$ during $[\tau^R_{t+p+q},\tau^R_{t+p+q+1})$.
+
+For this fixed exterior, $q$, $n_L$ and $n_R$ determine $\xi$. First, $N=n_L+n_R$, and $w^+_{\mathrm{lin}}$ is the concatenation of the upper signs of the two blocks. Next, the lower signs of the left block, of $I$ and of the right block form a Dyck word, whose matching has $l+t$ arcs with exactly one endpoint in $I$ and $p+q$ nested arcs passing over $I$. Each remaining arc lies entirely in the left block, in $I$ or in the right block. Reversing the $q$ outermost arcs passing over $I$, turning back into closings the left endpoints of the next $p$ such arcs and the exterior endpoints of the $l$ arcs from the left block to $I$, and deleting $I$, we recover $w^-_{\mathrm{rot}}$.
+
+Combining this with~\eqref{eq:wxi}, which gives $w_\xi\,4^{N(\xi)}\le(\delta^2\sqrt X)^{-1}$, proves~\eqref{eq:rho}. For each $q$, the two factors in~\eqref{eq:rho} are independent with second moment $6$, so their product has $L^2$ norm $6$. There are $\lfloor K\sqrt X\rfloor+1\le(K+1)\sqrt X$ values of $q$, and Minkowski's inequality gives~\eqref{eq:L2}.
+\end{proof}
+
+We can now conclude.
+
+\begin{proof}[Proof of Proposition~\ref{prop:lower}]
+Let $\zeta>0$. Choose $\delta\in(0,1)$ and $K\ge1$ such that $4\delta+e^{-K^2}<\zeta/2$, then $\eta>0$ such that $6(K+1)\delta^{-2}\sqrt\eta<\zeta/2$, and finally $I$ and $\omega_I$ as in Lemma~\ref{lem:window}. Let $r\ge r_0+2$ with $r\equiv\eps\pmod{2}$, and let $X\ge1$.
+
+Completing $\omega_I$ by signs of law $\Pext$ gives a configuration of $G_\eps$ conditioned on $\{\omega|_I=\omega_I\}$, so~\eqref{eq:window} reads $\Pext(b(I)<m)<\eta$. Moreover, both matchings are then almost surely perfect. If $\xi$ is a retained input with $M(\xi)<m$, Lemma~\ref{lem:b-M} therefore gives $\Pext(b(I)<m\mid B_\xi)=1$. By the Cauchy--Schwarz inequality and~\eqref{eq:L2},
+\[
+  \sum_{\substack{\xi\text{ retained}\\ M(\xi)<m}}w_\xi\le\mu\bigl(b(I)<m\bigr)=\Eext\bigl[\rho\,;\,b(I)<m\bigr]\le\|\rho\|_{L^2(\Pext)}\,\Pext\bigl(b(I)<m\bigr)^{1/2}<\frac\zeta2.
+\]
+Adding the discarded mass (Lemma~\ref{lem:discard}), we obtain $\nu_{X,r}(M<m)<\zeta$ for all such $r$ and $X$, which proves~\eqref{eq:lower}.
+\end{proof}
+
+%=======================================================================
+\section{Conclusion of the proofs}\label{sec:limits}
+%=======================================================================
+
+For $j\in\{1,2\}$ and $r,X\ge1$, let
+\[
+  D_{j,r}(X)=\int\binom Mj\,d\nu_{X,r}=\frac{1}{\sqrt X}\sum_{\substack{1\le N\le X\\ N\equiv r\Mod{2}}}u_N\,p_N(r)\,\EE_{N,r}\binom Mj.
+\]
+Exchanging the finite sums in~\eqref{eq:F-S}, we have, for both $\eps\in\{0,1\}$ and every $y\in(0,1)$,
+\begin{equation}\label{eq:S-D}
+  \frac{S_{j,\eps}(X,y)}{\sqrt X}=\sum_{\substack{r\ge1\\ r\equiv\eps\Mod{2}}}y^r\,D_{j,r}(X).
+\end{equation}
+Moreover, since $M\le r$ and $Z_{X,r}\le1$ by~\eqref{eq:Z-bound},
+\begin{equation}\label{eq:D-dom}
+  0\le D_{j,r}(X)\le\binom rj Z_{X,r}\le r^j \qquad\text{for all }X,r\ge1.
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:parity}]
+Assume that $\eps\equiv j+1\pmod{2}$, $\PP(E_\eps\ge m)>0$ and $\PP(E_{1-\eps}\le h)=1$. We may assume that $m\ge j$, since otherwise there is nothing to prove.
+
+\emph{The opposite parity.} Let $r\ge1$ with $r\equiv1-\eps\pmod{2}$. By Proposition~\ref{prop:upper}, applied to $G_{1-\eps}$, we have $\limsup_N\EE_{N,r}\binom Mj\le\binom hj$. Given $\theta>0$, choose $N_0$ such that $\EE_{N,r}\binom Mj\le\binom hj+\theta$ for $N\ge N_0$. Then $D_{j,r}(X)\le\binom rjN_0X^{-1/2}+(\binom hj+\theta)Z_{X,r}$, and~\eqref{eq:Z-limit}, followed by $\theta\downarrow0$, gives
+\begin{equation}\label{eq:D-limsup}
+  \limsup_{X\to\infty}D_{j,r}(X)\le c_0\binom hj \qquad\text{for every } r\ge1 \text{ with } r\equiv1-\eps\pmod{2}.
+\end{equation}
+
+\emph{The parity $\eps$.} For $r\ge1$ with $r\equiv\eps\pmod{2}$ and every $X\ge1$,
+\[
+  D_{j,r}(X)\ge\binom mj\,\nu_{X,r}(M\ge m)=\binom mj\bigl(Z_{X,r}-\nu_{X,r}(M<m)\bigr).
+\]
+Letting $X\to\infty$ with~\eqref{eq:Z-limit}, and then $r\to\infty$ with Proposition~\ref{prop:lower}, we get
+\begin{equation}\label{eq:D-liminf}
+  \liminf_{\substack{r\to\infty\\ r\equiv\eps\Mod{2}}}\ \liminf_{X\to\infty}D_{j,r}(X)\ge c_0\binom mj.
+\end{equation}
+
+\emph{Taking the limits.} Let $\gamma>0$. By~\eqref{eq:D-liminf}, there is $R$ such that $\liminf_XD_{j,r}(X)\ge c_0\binom mj-\gamma$ for every $r\ge R$ with $r\equiv\eps\pmod{2}$. Dividing~\eqref{eq:finite} by $\sqrt X$ and using~\eqref{eq:S-D}, we get
+\[
+  \sum_{\substack{r\ge1\\ r\equiv\eps\Mod{2}}}y^r\,D_{j,r}(X)\le j\sum_{\substack{r\ge1\\ r\equiv1-\eps\Mod{2}}}y^r\,D_{j,r}(X).
+\]
+Fix $y\in(0,1)$ and let $X\to\infty$. On the left we use Fatou's lemma, all terms being nonnegative. On the right, the terms are bounded by $r^jy^r$ by~\eqref{eq:D-dom}, which is summable, so the reverse Fatou lemma and~\eqref{eq:D-limsup} apply. We obtain
+\[
+  \Bigl(c_0\binom mj-\gamma\Bigr)\sum_{\substack{r\ge R\\ r\equiv\eps\Mod{2}}}y^r\le j\,c_0\binom hj\sum_{\substack{r\ge1\\ r\equiv1-\eps\Mod{2}}}y^r.
+\]
+Multiplying by $1-y^2$ gives $\bigl(c_0\binom mj-\gamma\bigr)y^{R'}\le j\,c_0\binom hj\,y^{r_1}$, where $R'$ is the smallest integer $\ge R$ with parity $\eps$, and $r_1\in\{1,2\}$ is the smallest positive integer with parity $1-\eps$. Letting $y\uparrow1$ and then $\gamma\downarrow0$, and dividing by $c_0$, we obtain~\eqref{eq:parity}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:annulus}]
+Let $\eps\in\{0,1\}$ with $r\equiv\eps\pmod{2}$. The proof of Theorem~\ref{thm:main} shows that $E_\eps=\eps$ almost surely. Proposition~\ref{prop:upper}, with $h=\eps$, then gives $\PP_{N,r}(M>\eps)\to0$. Since $M\equiv r\equiv\eps\pmod{2}$ by~\eqref{eq:M-parity}, we have $M\ge\eps$, and therefore $\PP_{N,r}(M=\eps)\to1$.
+\end{proof}
+
+\begin{remark}
+Corollary~\ref{cor:annulus} gives no uniform estimate when $r$ grows with $N$. Beyond the lower bound of Proposition~\ref{prop:lower}, our proof needs no information on $M$ when $r$ is large: in the proof of Proposition~\ref{prop:parity}, the limit $X\to\infty$ is taken at fixed $y$, one value of $r$ at a time.
+\end{remark}
+
+\subsection*{Formal verification and use of AI}
+Large language models were used to assist in the exploration of proof strategies, the preparation of the manuscript, and the development of the companion code. The authors reviewed and verified the entire mathematical argument and take full responsibility for the content of the paper. In addition, the main results (Theorem~\ref{thm:main}, Proposition~\ref{prop:parity} and Corollary~\ref{cor:annulus}), together with~\cite[Theorem~1]{CKST2019}, have been formally verified in Lean~4 with Mathlib with no external axioms. The formalization and finite verification scripts are archived at \href{https://doi.org/10.5281/zenodo.25391139}{doi:10.5281/zenodo.25391139}.
+
+%=======================================================================
+\clearpage
+\appendix
+\section{A counterexample to the two-matching conjecture}\label{app:ckst}
+
+\begin{proposition}
+There exist two independent stationary perfect matchings of $\Z$, each ergodic under every nonzero translation, whose union has a unique infinite component with positive probability.
+\end{proposition}
+
+\begin{proof}
+Let $\alpha=(\sqrt5-1)/2$ and let $u,v$ be independent uniform points of $\mathbb R/\Z$. Put
+\[
+  A=\{n\in\Z:u+n\alpha\in[0,\alpha^2)\},\qquad
+  B=\{n\in\Z:v+n\alpha\in[0,\alpha^3)\}.
+\]
+The gaps in $A$ are $2,3$ and those in $B$ are $3,5$. Indeed, adding successive multiples of $\alpha$ modulo one gives the first return times to $[0,\alpha^2)$ as $2$ on $[0,\alpha^4)$ and $3$ on $[\alpha^4,\alpha^2)$. For $[0,\alpha^3)$ they are $5$ on $[0,\alpha^4)$ and $3$ on $[\alpha^4,\alpha^3)$. Each gap size occurs infinitely often in both directions by irrationality.
+
+Above, pair $c$ with $c+1$ for every $c\in A$. Below, for consecutive $a<b$ in $B$, pair $a+1$ with $b$ and, if $b-a=5$, also pair $a+2$ with $a+3$. This leaves $c+2$ free above for each gap of size $3$ starting at $c$ in $A$, and $b-1$ free below for each gap from $a$ to $b$ in $B$. Take two independent sequences of i.i.d.\ fair signs on $\Z$, independent of the phases. In each layer restrict its sequence to the free sites and complete the matching by~\eqref{eq:first-return} in their natural order. Each new lower edge from $b-1$ crosses the edge from $a+1$ to $b$.
+
+The matchings are independent since each uses only its own phase and signs. Each is a factor of the product of an irrational rotation and a Bernoulli shift, hence stationary and ergodic under every nonzero translation. Indeed, each nonzero power of the rotation is ergodic and the corresponding power of the shift is mixing.
+
+Shifting both inputs preserves $u-v$. On the event $E=\{u-v\in[0,\alpha^4)\}$ modulo one, we have $B\subset A$ since $\alpha^3+\alpha^4=\alpha^2$. The segments $a,a+1,b$ for consecutive points of $B$ thus form one bi-infinite path. Before completion, the vertices off this path in $[a,b)$ form the following components.
+\[
+\begin{array}{c|l}
+ \text{successive gaps in } A \text{ from } a \text{ to } b & \text{components off the path}\\ \hline
+ 3   & \text{the single vertex } a+2\\
+ 2+3 & \text{a doubled edge on } a+2,a+3 \text{ and the vertex } a+4\\
+ 3+2 & \text{the chain } a+2,\ a+3,\ a+4
+\end{array}
+\]
+Discard the two-cycles and contract each chain. This leaves one vertex per $B$-gap, with one free endpoint in each layer, in the same order in both layers. For fixed $(u,v)\in E$, the signs in this common order are still independent and fair, so the two completions give exactly the law of $G_0$. By Theorem~\ref{thm:main} all its components are almost surely finite. Expanding the chains preserves finiteness. Thus the probability of a unique infinite component is at least $\PP(E)=\alpha^4$.
+\end{proof}
+
+%=======================================================================
+\begin{thebibliography}{9}
+
+\bibitem{BGP2023}
+J.~Borga, E.~Gwynne, and M.~Park, \emph{On the geometry of uniform meandric systems}. Comm.\ Math.\ Phys.\ \textbf{404} (2023), no.~1, 439--494.
+
+\bibitem{BFT2025}
+A.~Bostan, V.~F\'eray, and P.~Th\'evenin, \emph{Tree-indexed sums of Catalan numbers}. Preprint, 2025. \href{https://arxiv.org/abs/2507.23557}{arXiv:2507.23557}.
+
+\bibitem{CKST2019}
+N.~Curien, G.~Kozma, V.~Sidoravicius, and L.~Tournier, \emph{Uniqueness of the infinite noodle}. Ann.\ Inst.\ Henri Poincar\'e D Comb.\ Phys.\ Interact.\ \textbf{6} (2019), no.~2, 221--238.
+
+\bibitem{FT2023}
+V.~F\'eray and P.~Th\'evenin, \emph{Components in meandric systems and the infinite noodle}. Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2023}, no.~14, 12538--12560.
+
+\bibitem{FT2024}
+V.~F\'eray and P.~Th\'evenin, \emph{Erratum to: Components in meandric systems and the infinite noodle}. Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2024}, no.~10, 8481--8484.
+
+\bibitem{GNP2020}
+I.~P.~Goulden, A.~Nica, and D.~Puder, \emph{Asymptotics for a class of meandric systems, via the Hasse diagram of $\mathrm{NC}(n)$}. Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2020}, no.~4, 983--1034.
+
+\bibitem{Kargin2020}
+V.~Kargin, \emph{Cycles in random meander systems}. J.\ Stat.\ Phys.\ \textbf{181} (2020), no.~6, 2322--2345.
+
+\bibitem{Sheffield2016}
+S.~Sheffield, \emph{Quantum gravity and inventory accumulation}. Ann.\ Probab.\ \textbf{44} (2016), no.~6, 3804--3848.
+
+\end{thebibliography}
+
+\end{document}

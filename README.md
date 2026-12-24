@@ -6,6 +6,7 @@ Companion formalization and verification code for *Absence of infinite paths in 
 
 ## Contents
 
+- `paper/`: The manuscript ([`preprint.pdf`](paper/preprint.pdf), LaTeX source [`preprint.tex`](paper/preprint.tex)).
 - `lean/` contains the Lean 4 + Mathlib proofs of Theorem 1, Proposition 1, Corollary 1 and the CKST uniqueness theorem. They use no `sorry` or project axioms.
 - `python/`: Exact finite verification scripts (Python 3.11+, standard library only).
 

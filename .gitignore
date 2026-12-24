@@ -10,6 +10,7 @@ lean/.lake/
 *.log
 *.out
 *.pdf
+!paper/preprint.pdf
 *.synctex.gz
 *.toc
 
