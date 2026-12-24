@@ -69,20 +69,20 @@ lemma fairCoin_map_not : fairCoin.map (fun b : Bool => !b) = fairCoin := by
       · have h1 : t ∩ {true} = {true} := by
           ext b; simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
           exact ⟨fun hb => hb.2, fun hb => ⟨hb.symm ▸ h, hb⟩⟩
-        rw [h1, fairCoin_singleton, if_pos h]
+        rw [h1, fairCoin_singleton, ite_eq_left h]
       · have h1 : t ∩ {true} = ∅ := by
           ext b; simp only [Set.mem_inter_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false]
           rintro ⟨hb, rfl⟩; exact h hb
-        rw [h1, measure_empty, if_neg h]
+        rw [h1, measure_empty, ite_eq_right h]
     · by_cases h : false ∈ t
       · have h1 : t ∩ {false} = {false} := by
           ext b; simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
           exact ⟨fun hb => hb.2, fun hb => ⟨hb.symm ▸ h, hb⟩⟩
-        rw [h1, fairCoin_singleton, if_pos h]
+        rw [h1, fairCoin_singleton, ite_eq_left h]
       · have h1 : t ∩ {false} = ∅ := by
           ext b; simp only [Set.mem_inter_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false]
           rintro ⟨hb, rfl⟩; exact h hb
-        rw [h1, measure_empty, if_neg h]
+        rw [h1, measure_empty, ite_eq_right h]
   rw [hpart, hpart]
   simp only [Set.mem_preimage, Bool.not_true, Bool.not_false]
   ring
@@ -1737,7 +1737,7 @@ noncomputable def partnerBwd (s : ℤ → Bool) (y : ℤ) : ℤ :=
 
 /-- Exact Dyck characterization of `partnerFwd` for `s ∈ goodLine` and `s x = true`:
 `partnerFwd s x = y` iff `x < y ∧ s y = false ∧ isDyck (subword s (x + 1) y)`! -/
-lemma partnerFwd_eq_iff {s : ℤ → Bool} (hs : s ∈ goodLine) {x y : ℤ} (hx : s x = true) :
+lemma partnerFwd_eq_iff {s : ℤ → Bool} (hs : s ∈ goodLine) {x y : ℤ} (_hx : s x = true) :
     partnerFwd s x = y ↔ x < y ∧ s y = false ∧ isDyck (subword s (x + 1) y) := by
   have hhit : (fun i : ℕ => s (x + 1 + (i : ℤ))) ∈ hitSet 1 := Set.mem_iInter.mp (hs (x + 1)).1 1
   have hsp := hitTime_spec hhit
@@ -1837,7 +1837,7 @@ lemma isDyck_subword_iff_bwd (s : ℤ → Bool) {x y : ℤ} (hxy : x < y) :
 
 /-- Exact Dyck characterization of `partnerBwd` for `s ∈ goodLine` and `s y = false`:
 `partnerBwd s y = x` iff `x < y ∧ s x = true ∧ isDyck (subword s (x + 1) y)`! -/
-lemma partnerBwd_eq_iff {s : ℤ → Bool} (hs : s ∈ goodLine) {x y : ℤ} (hy : s y = false) :
+lemma partnerBwd_eq_iff {s : ℤ → Bool} (hs : s ∈ goodLine) {x y : ℤ} (_hy : s y = false) :
     partnerBwd s y = x ↔ x < y ∧ s x = true ∧ isDyck (subword s (x + 1) y) := by
   have hhit : (fun i : ℕ => !(s (y - 1 - (i : ℤ)))) ∈ hitSet 1 := Set.mem_iInter.mp (hs (y - 1)).2 1
   have hsp := hitTime_spec hhit
@@ -2137,12 +2137,12 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
     intro u v huv
     by_cases h1 : v ≤ a
     · by_cases hva : v < a
-      · have hsu : skipInterval a L u = u := by unfold skipInterval; rw [if_pos (by omega)]
+      · have hsu : skipInterval a L u = u := by unfold skipInterval; rw [ite_eq_left (by omega)]
         have hsv' : skipInterval a L v = v := by unfold skipInterval; simp [hva]
         rw [hsu, hsv']
         unfold walkFwd walkNat; apply Finset.sum_congr rfl; intro i hi
         have hi_lt : i < (v - u).toNat := Finset.mem_range.mp hi
-        dsimp only [s_c, skipInterval]; rw [if_pos (by omega)]
+        dsimp only [s_c, skipInterval]; rw [ite_eq_left (by omega)]
       · have hveq : v = a := by omega
         rw [hveq]
         by_cases hua : u = a
@@ -2158,19 +2158,19 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
           rw [hsplit]
           unfold walkFwd walkNat; apply Finset.sum_congr rfl; intro i hi
           have hi_lt : i < (a - u).toNat := Finset.mem_range.mp hi
-          dsimp only [s_c, skipInterval]; rw [if_pos (by omega)]
+          dsimp only [s_c, skipInterval]; rw [ite_eq_left (by omega)]
     · by_cases h2 : a ≤ u
       · -- Entirely right of `a`
-        have hsu : skipInterval a L u = u + (L : ℤ) := by unfold skipInterval; rw [if_neg (by omega)]
-        have hsv : skipInterval a L v = v + (L : ℤ) := by unfold skipInterval; rw [if_neg (by omega)]
+        have hsu : skipInterval a L u = u + (L : ℤ) := by unfold skipInterval; rw [ite_eq_right (by omega)]
+        have hsv : skipInterval a L v = v + (L : ℤ) := by unfold skipInterval; rw [ite_eq_right (by omega)]
         rw [hsu, hsv, show v + (L : ℤ) - (u + (L : ℤ)) = v - u by ring]
         unfold walkFwd walkNat; apply Finset.sum_congr rfl; intro i _
-        dsimp only [s_c, skipInterval]; rw [if_neg (by omega)]; congr 2; ring
+        dsimp only [s_c, skipInterval]; rw [ite_eq_right (by omega)]; congr 2; ring
       · -- Straddles `a`: `u < a < v`!
         have hu_lt : u < a := by omega
         have ha_lt : a < v := by omega
         have hsu : skipInterval a L u = u := by unfold skipInterval; simp [hu_lt]
-        have hsv : skipInterval a L v = v + (L : ℤ) := by unfold skipInterval; rw [if_neg (by omega)]
+        have hsv : skipInterval a L v = v + (L : ℤ) := by unfold skipInterval; rw [ite_eq_right (by omega)]
         rw [hsu, hsv]
         have hsc_split := walkFwd_add s_c u (a - u).toNat (v - a).toNat
         have hlen1 : (a - u).toNat + (v - a).toNat = (v - u).toNat := by omega
@@ -2182,9 +2182,9 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
         rw [hsc_split, hs_split1]
         congr 1
         · unfold walkFwd walkNat; apply Finset.sum_congr rfl; intro i hi
-          have := Finset.mem_range.mp hi; dsimp only [s_c, skipInterval]; rw [if_pos (by omega)]
+          have := Finset.mem_range.mp hi; dsimp only [s_c, skipInterval]; rw [ite_eq_left (by omega)]
         · unfold walkFwd walkNat; apply Finset.sum_congr rfl; intro i _
-          dsimp only [s_c, skipInterval]; rw [if_neg (by omega)]; congr 2; ring
+          dsimp only [s_c, skipInterval]; rw [ite_eq_right (by omega)]; congr 2; ring
   -- Part 1: `s_c ∈ goodLine` (since `walkFwd s_c z t` and `walkBwd s_c z t` track `s` outside `[a, a+L)`!)
   have hsc_good : s_c ∈ goodLine := by
     intro z
@@ -2209,7 +2209,7 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
           unfold z' skipInterval; split_ifs <;> omega
         omega
       have hsv : skipInterval a L v = z' + ((t₀ + t₁ : ℕ) : ℤ) := by
-        unfold skipInterval; rw [if_neg (by omega)]; ring
+        unfold skipInterval; rw [ite_eq_right (by omega)]; ring
       have hsc_le : walkFwd s_c z (v - z).toNat ≤ -(k : ℤ) := by
         rw [hwalk_eq z v hv_ge, hsv]
         have hto : (z' + ((t₀ + t₁ : ℕ) : ℤ) - z').toNat = t₀ + t₁ := by omega
@@ -2254,7 +2254,7 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
           rwa [hto2] at h1
         · by_cases hzeq : z + 1 = a
           · have hsz1 : skipInterval a L (z + 1) = a + (L : ℤ) := by unfold skipInterval; rw [hzeq]; simp
-            have hz'_eq : z' = a - 1 := by unfold z' skipInterval; rw [if_pos (by omega)]; omega
+            have hz'_eq : z' = a - 1 := by unfold z' skipInterval; rw [ite_eq_left (by omega)]; omega
             rw [hsz1] at h1
             have hsplit := walkFwd_add s u' ((z' - u').toNat + 1) L
             have hlen : ((z' - u').toNat + 1) + L = (a + (L : ℤ) - u').toNat := by omega
@@ -2262,7 +2262,7 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
             rw [hlen, hidx, hD_sum, add_zero] at hsplit
             rwa [hsplit] at h1
           · have hsz1 : skipInterval a L (z + 1) = z' + 1 := by
-              unfold z' skipInterval; rw [if_neg (by omega), if_neg (by omega)]; ring
+              unfold z' skipInterval; rw [ite_eq_right (by omega), ite_eq_right (by omega)]; ring
             rw [hsz1] at h1
             have hto2 : (z' + 1 - u').toNat = (z' - u').toNat + 1 := by omega
             rwa [hto2] at h1
@@ -2294,13 +2294,13 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
         walkFwd s (skipInterval a L u + 1) (skipInterval a L v - (skipInterval a L u + 1)).toNat := by
       have h1 := hwalk_eq (u + 1) v (by omega)
       by_cases hua : u + 1 = a
-      · have hsu : skipInterval a L u = a - 1 := by unfold skipInterval; rw [if_pos (by omega)]; omega
+      · have hsu : skipInterval a L u = a - 1 := by unfold skipInterval; rw [ite_eq_left (by omega)]; omega
         have hsu1 : skipInterval a L (u + 1) = a + (L : ℤ) := by unfold skipInterval; rw [hua]; simp
         rw [hsu1] at h1; rw [hsu, show a - 1 + 1 = a by ring]
         have hsplit := walkFwd_add s a L (skipInterval a L v - (a + (L : ℤ))).toNat
         have hlen : L + (skipInterval a L v - (a + (L : ℤ))).toNat = (skipInterval a L v - a).toNat := by
           have : a + (L : ℤ) ≤ skipInterval a L v := by
-            unfold skipInterval; rw [if_neg (by omega)]; omega
+            unfold skipInterval; rw [ite_eq_right (by omega)]; omega
           omega
         rw [hlen, hD_sum, zero_add] at hsplit
         exact h1.trans hsplit.symm
@@ -2344,7 +2344,7 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
               omega), wordSum_prefWord] at h1'
             have heq_pre : walkFwd s_c (u + 1) (a - (u + 1)).toNat = walkFwd s (u + 1) (a - (u + 1)).toNat := by
               unfold walkFwd walkNat; apply Finset.sum_congr rfl; intro i hi
-              have := Finset.mem_range.mp hi; dsimp only [s_c, skipInterval]; rw [if_pos (by omega)]
+              have := Finset.mem_range.mp hi; dsimp only [s_c, skipInterval]; rw [ite_eq_left (by omega)]
             rwa [← heq_pre]
           have h2 := hD_pref (z - a).toNat (by omega)
           omega
@@ -2411,12 +2411,12 @@ theorem lineMatch_skipInterval {s : ℤ → Bool} (hs : s ∈ goodLine) (a : ℤ
           omega), wordSum_prefWord] at h1
         change 0 ≤ walkFwd s (skipInterval a L u + 1) (skipInterval a L w - (skipInterval a L u + 1)).toNat at h1
         by_cases hua : u + 1 = a
-        · have hsu : skipInterval a L u = a - 1 := by unfold skipInterval; rw [if_pos (by omega)]; omega
+        · have hsu : skipInterval a L u = a - 1 := by unfold skipInterval; rw [ite_eq_left (by omega)]; omega
           have hsu1 : skipInterval a L (u + 1) = a + (L : ℤ) := by unfold skipInterval; rw [hua]; simp
           rw [hsu1] at h; rw [hsu, show a - 1 + 1 = a by ring] at h1
           have hsplit := walkFwd_add s a L (skipInterval a L w - (a + (L : ℤ))).toNat
           have hlen : L + (skipInterval a L w - (a + (L : ℤ))).toNat = (skipInterval a L w - a).toNat := by
-            have : a + (L : ℤ) ≤ skipInterval a L w := by unfold skipInterval; rw [if_neg (by omega)]; omega
+            have : a + (L : ℤ) ≤ skipInterval a L w := by unfold skipInterval; rw [ite_eq_right (by omega)]; omega
             omega
           rw [hlen, hD_sum, zero_add] at hsplit
           change 0 ≤ walkFwd s_c (u + 1) t; rw [h, ← hsplit]; exact h1
@@ -3279,7 +3279,7 @@ Then there exist integers `a ≤ 0 ≤ b` (with `(b - a + 1).toNat` even) and si
 1. `isDyck (subword patU a (b + 1))`, and
 2. setting `I := Finset.Icc a b` and `C := cyl (I ×ˢ Finset.univ) (fun p => if p.2 then patU p.1 else patL p.1)`,
    we have `noodleMeasure ({ω | bInf ε I ω < (m : ℕ∞)} ∩ C) < ENNReal.ofReal η * noodleMeasure C`. -/
-theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
+theorem lemma_5_2 {ε m : ℕ} (_hε : ε < 2) (_hm : 1 ≤ m)
     (hpos : 0 < noodleMeasure {ω | (m : ℕ∞) ≤ EInf ε ω}) {η : ℝ} (hη : 0 < η) :
     ∃ (a b : ℤ) (patL patU : ℤ → Bool),
       a ≤ 0 ∧ 0 ≤ b ∧ (b - a + 1).toNat % 2 = 0 ∧
@@ -3351,7 +3351,7 @@ theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
     intro ω u v f hω hmem
     dsimp only [boxCyl] at hmem
     by_cases hv : isValidBox u v f
-    · rw [if_pos hv] at hmem
+    · rw [ite_eq_left hv] at hmem
       have hagree : ∀ z : ℤ, u ≤ z → z ≤ v →
           upperWord ω z = (if h : (z, true) ∈ boxSet u v then f ⟨(z, true), h⟩ else false) ∧
           lowerWord ω z = (if h : (z, false) ∈ boxSet u v then f ⟨(z, false), h⟩ else false) := by
@@ -3388,7 +3388,7 @@ theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
         refine ⟨(hagree u' (by omega) (by omega)).1.symm.trans hlm.1,
           (hagree v' (by omega) (by omega)).1.symm.trans hlm.2.1, ?_⟩
         rw [← hsub_eq u' v' (by omega) (by omega)]; exact hlm.2.2
-    · rw [if_neg hv] at hmem; cases hmem
+    · rw [ite_eq_right hv] at hmem; cases hmem
   -- Prove pairwise disjointness of `boxCyl` on `goodNoodle` (and in fact EVERYWHERE since `boxCyl` is nonempty ⇒ contains a `goodNoodle` point, OR directly from `isValidBox`!)
   -- Even simpler: prove pairwise disjointness of `boxCyl idx ∩ goodNoodle`!
   have hdisj : Pairwise (fun i₁ i₂ => Disjoint (boxCyl i₁ ∩ goodNoodle) (boxCyl i₂ ∩ goodNoodle)) := by
@@ -3415,7 +3415,7 @@ theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
     congr 1; congr 1
     funext ⟨p, hp⟩
     dsimp only [boxCyl] at h1 h2
-    rw [if_pos hc1.1] at h1; rw [if_pos hc2.1] at h2
+    rw [ite_eq_left hc1.1] at h1; rw [ite_eq_left hc2.1] at h2
     have e1 := mem_cyl_iff.mp h1 p hp
     have e2 := mem_cyl_iff.mp h2 p hp
     have heq := e1.symm.trans e2
@@ -3471,7 +3471,7 @@ theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
           exact Nat.find_min hex_len (show (v' - u').toNat < Lmin by omega)
             ⟨u', v', h2, h3, hlm', rfl⟩
       refine ⟨⟨u, v, f⟩, ?_, hω⟩
-      dsimp only [boxCyl]; rw [if_pos hvalid, mem_cyl_iff]
+      dsimp only [boxCyl]; rw [ite_eq_left hvalid, mem_cyl_iff]
       intro p hp; simp [f, hp]
     · rintro ⟨⟨u, v, f⟩, hbox, hω⟩
       exact ⟨(hbox_char ω u v f hω hbox).2.1, hω⟩
@@ -3508,10 +3508,10 @@ theorem lemma_5_2 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
   have hvalid : isValidBox a b f := by
     by_contra hnv
     dsimp only [boxCyl] at hbox_lt
-    rw [if_neg hnv] at hbox_lt
+    rw [ite_eq_right hnv] at hbox_lt
     simp at hbox_lt
   dsimp only [boxCyl] at hbox_lt
-  rw [if_pos hvalid] at hbox_lt
+  rw [ite_eq_left hvalid] at hbox_lt
   let patU : ℤ → Bool := fun z => if h : (z, true) ∈ boxSet a b then f ⟨(z, true), h⟩ else false
   let patL : ℤ → Bool := fun z => if h : (z, false) ∈ boxSet a b then f ⟨(z, false), h⟩ else false
   obtain ⟨ha_n, hb_n, _, hpa, hpb, hdyck_inner, _⟩ := hvalid

@@ -1367,7 +1367,7 @@ lemma centralBlock_take_port {r : ℕ} (short : Fin (r - 1) → List Bool) (i : 
           simp only [List.length_take, Nat.min_eq_left (by omega : centralPortPos r short ⟨k, by omega⟩ + 1 ≤ (centralBlock r short).length)] at hlt ⊢
           congr 1; omega
     rw [hsplit_take, htake_k, hdrop_eq]
-    simp [List.append_assoc]
+    simp
 
 /-- Exact slice between consecutive ports `p_k` and `p_{k+1}` in `centralBlock r short` is `short k`! -/
 lemma centralBlock_slice {r : ℕ} (short : Fin (r - 1) → List Bool) (k : Fin (r - 1)) :
@@ -1970,14 +1970,14 @@ def embedFin (N : ℕ) [NeZero N] (z : ℤ) : Fin N :=
 lemma embedFin_nonneg {N : ℕ} [NeZero N] {z : ℤ} (hz0 : 0 ≤ z) (hzN : z < (N : ℤ)) :
     (embedFin N z).1 = z.toNat := by
   unfold embedFin
-  rw [if_pos hz0]
+  rw [ite_eq_left hz0]
   simp only [finOfNat_val]
   exact Nat.mod_eq_of_lt (by omega)
 
 lemma embedFin_neg {N : ℕ} [NeZero N] {z : ℤ} (hz0 : z < 0) (hzN : -(N : ℤ) < z) :
     (embedFin N z).1 = N - (-z).toNat := by
   unfold embedFin
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   have h1 : (⟨N - (-z).toNat, by omega⟩ : Fin N) + finOfNat N (-z).toNat = 0 := by
     ext; simp only [Fin.val_add, finOfNat_val, Fin.val_zero]
     rw [Nat.mod_eq_of_lt (by omega : (-z).toNat < N),
@@ -1999,14 +1999,14 @@ lemma embedFin_add {N : ℕ} [NeZero N] (a : ℤ) (k : ℕ) :
     set z := a + (k : ℤ)
     unfold embedFin
     by_cases hz : 0 ≤ z
-    · rw [if_pos hz, if_pos (by omega)]
+    · rw [ite_eq_left hz, ite_eq_left (by omega)]
       rw [show (z + 1).toNat = z.toNat + 1 by omega, finOfNat_add, h1]
     · by_cases hz1 : z = -1
       · rw [hz1]
         simp only [show ¬ (0 : ℤ) ≤ -1 by omega, ite_false, show (-1 : ℤ) + 1 = 0 by omega, le_refl, ite_true]
         have h0 : finOfNat N 0 = 0 := by ext; simp [finOfNat]
         rw [Int.toNat_zero, h0, show (-(-1 : ℤ)).toNat = 1 by omega, h1, neg_add_cancel]
-      · rw [if_neg hz, if_neg (by omega)]
+      · rw [ite_eq_right hz, ite_eq_right (by omega)]
         have heq : (-z).toNat = (-(z + 1)).toNat + 1 := by omega
         rw [heq, finOfNat_add, h1]; abel
 
@@ -2306,20 +2306,19 @@ noncomputable def alphaLim {r : ℕ} (hr : 1 ≤ r) (short : Fin (r - 1) → Lis
         dsimp only [f]
         simp only [Bool.false_eq_true, ite_false]
         by_cases hz : 0 ≤ z ∧ z < (L : ℤ)
-        · rw [dif_pos hz]
+        · rw [dite_eq_left hz]
           have hlt := (centralPerm hr short ⟨z.toNat, by omega⟩).2
           have hz' : 0 ≤ ((centralPerm hr short ⟨z.toNat, by omega⟩).1 : ℤ) ∧
               ((centralPerm hr short ⟨z.toNat, by omega⟩).1 : ℤ) < (L : ℤ) := ⟨Nat.cast_nonneg _, by omega⟩
-          rw [dif_pos hz']
-          congr 1
+          rw [dite_eq_left hz']
           have hsq : centralPerm hr short (centralPerm hr short ⟨z.toNat, by omega⟩) = ⟨z.toNat, by omega⟩ := by
             change (centralPerm hr short * centralPerm hr short) _ = _; rw [centralPerm_sq_one]; rfl
           have heq_fin : (⟨(((centralPerm hr short ⟨z.toNat, by omega⟩).1 : ℤ)).toNat, by omega⟩ : Fin L) =
               centralPerm hr short ⟨z.toNat, by omega⟩ := Fin.ext (by simp)
           rw [heq_fin, hsq]; simp; omega
-        · rw [dif_neg hz]
+        · rw [dite_eq_right hz]
           simp only [Bool.false_eq_true, ite_false]
-          rw [dif_neg (skipInterval_not_mem_Ico L _), unskipInterval_skipInterval]
+          rw [dite_eq_right (skipInterval_not_mem_Ico L _), unskipInterval_skipInterval]
           have hsq : lineMatch (lowerWord ω) (lineMatch (lowerWord ω) (unskipInterval L z)) = unskipInterval L z := by
             change (lineMatch (lowerWord ω) * lineMatch (lowerWord ω)) _ = _; rw [lineMatch_sq_one]; rfl
           rw [hsq, skipInterval_unskipInterval L (by omega)]
@@ -2336,20 +2335,19 @@ noncomputable def alphaLim {r : ℕ} (hr : 1 ≤ r) (short : Fin (r - 1) → Lis
         dsimp only [f]
         simp only [Bool.false_eq_true, ite_false]
         by_cases hz : 0 ≤ z ∧ z < (L : ℤ)
-        · rw [dif_pos hz]
+        · rw [dite_eq_left hz]
           have hlt := (centralPerm hr short ⟨z.toNat, by omega⟩).2
           have hz' : 0 ≤ ((centralPerm hr short ⟨z.toNat, by omega⟩).1 : ℤ) ∧
               ((centralPerm hr short ⟨z.toNat, by omega⟩).1 : ℤ) < (L : ℤ) := ⟨Nat.cast_nonneg _, by omega⟩
-          rw [dif_pos hz']
-          congr 1
+          rw [dite_eq_left hz']
           have hsq : centralPerm hr short (centralPerm hr short ⟨z.toNat, by omega⟩) = ⟨z.toNat, by omega⟩ := by
             change (centralPerm hr short * centralPerm hr short) _ = _; rw [centralPerm_sq_one]; rfl
           have heq_fin : (⟨(((centralPerm hr short ⟨z.toNat, by omega⟩).1 : ℤ)).toNat, by omega⟩ : Fin L) =
               centralPerm hr short ⟨z.toNat, by omega⟩ := Fin.ext (by simp)
           rw [heq_fin, hsq]; simp; omega
-        · rw [dif_neg hz]
+        · rw [dite_eq_right hz]
           simp only [Bool.false_eq_true, ite_false]
-          rw [dif_neg (skipInterval_not_mem_Ico L _), unskipInterval_skipInterval]
+          rw [dite_eq_right (skipInterval_not_mem_Ico L _), unskipInterval_skipInterval]
           have hsq : lineMatch (lowerWord ω) (lineMatch (lowerWord ω) (unskipInterval L z)) = unskipInterval L z := by
             change (lineMatch (lowerWord ω) * lineMatch (lowerWord ω)) _ = _; rw [lineMatch_sq_one]; rfl
           rw [hsq, skipInterval_unskipInterval L (by omega)] }
@@ -2377,7 +2375,7 @@ lemma measurable_gLim_pow {r : ℕ} (hr : 1 ≤ r) (short : Fin (r - 1) → List
       dsimp only [alphaLim, Equiv.coe_fn_mk]
       simp only [Bool.false_eq_true, ite_false]
       by_cases hz : 0 ≤ z ∧ z < ((centralBlock r short).length : ℤ)
-      · simp only [hz, dite_true]; exact measurable_const
+      · simp only [hz]; exact measurable_const
       · simp only [hz, dite_false]
         exact ((measurable_of_countable (skipInterval 0 (centralBlock r short).length)).comp
           ((measurable_lineMatch_apply (unskipInterval (centralBlock r short).length z)).comp
@@ -2425,7 +2423,7 @@ lemma alphaLim_fixed_iff_of_good {r : ℕ} (hr : 1 ≤ r) (short : Fin (r - 1) �
     dsimp only [alphaLim, Equiv.coe_fn_mk]
     simp only [Bool.false_eq_true, ite_false]
     by_cases hz : 0 ≤ z ∧ z < ((centralBlock r short).length : ℤ)
-    · rw [dif_pos hz]
+    · rw [dite_eq_left hz]
       simp only [Prod.mk.injEq, and_true, centralPortsZ, Finset.mem_image, Finset.mem_univ, true_and]
       have hfix := centralPerm_fixed_iff hr short hshort ⟨z.toNat, by omega⟩
       constructor
@@ -2438,7 +2436,7 @@ lemma alphaLim_fixed_iff_of_good {r : ℕ} (hr : 1 ≤ r) (short : Fin (r - 1) �
         have hi' : z.toNat = centralPortPos r short i := by omega
         have hfin := hfix.mpr ⟨i, hi'⟩
         rw [hfin]; dsimp only; omega
-    · rw [dif_neg hz]
+    · rw [dite_eq_right hz]
       simp only [Prod.mk.injEq, and_true, centralPortsZ, Finset.mem_image, Finset.mem_univ, true_and]
       constructor
       · intro h
@@ -2593,11 +2591,11 @@ theorem ae_card_inf_gLim_le {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr_par
       | false =>
         dsimp only [alphaLim, alphaInf, Equiv.coe_fn_mk]
         simp only [Bool.false_eq_true, ite_false]
-        rw [dif_neg (by omega : ¬ (0 ≤ z ∧ z < (L : ℤ)))]
+        rw [dite_eq_right (by omega : ¬ (0 ≤ z ∧ z < (L : ℤ)))]
         congr 1
         by_cases hε0 : ε = 0
         · have hmod0 : ε % 2 = 0 := by omega
-          rw [if_pos hmod0]
+          rw [ite_eq_left hmod0]
           have hsub_alt : subword (lowerWord ω) 0 (0 + (L : ℤ)) =
               List.ofFn (fun i : Fin (2 * (L / 2)) => decide (i.1 % 2 = 0)) := by
             apply List.ext_getElem
@@ -2616,7 +2614,7 @@ theorem ae_card_inf_gLim_le {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr_par
           exact hsk.symm
         · have hε1 : ε = 1 := by omega
           have hmod1 : ε % 2 ≠ 0 := by omega
-          rw [if_neg hmod1]
+          rw [ite_eq_right hmod1]
           have hsub_alt : subword (compressZero (lowerWord ω)) 0 (0 + ((L - 1 : ℕ) : ℤ)) =
               List.ofFn (fun i : Fin (2 * ((L - 1) / 2)) => decide (i.1 % 2 = 0)) := by
             apply List.ext_getElem
@@ -2628,7 +2626,7 @@ theorem ae_card_inf_gLim_le {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr_par
                 ⟨Finset.mem_Ico.mpr ⟨by omega, by omega⟩, Finset.mem_singleton_self _⟩
               have hval := mem_cyl_iff.mp hCJ ((i : ℤ) + 1, false) hmem
               have hsk0 : skipZeroMap (0 + (i : ℤ)) = (i : ℤ) + 1 := by
-                unfold skipZeroMap skipInterval; rw [if_neg (by omega)]; ring
+                unfold skipZeroMap skipInterval; rw [ite_eq_right (by omega)]; ring
               simp only [compressZero, lowerWord, hsk0]
               rw [hval]
               simp only [patJ, hε0, ite_false, show ((i : ℤ) + 1) ≠ 0 by omega,
@@ -2657,14 +2655,14 @@ theorem ae_card_inf_gLim_le {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr_par
             · simp [hm]
             · simp [hm, show ¬ m + ((L - 1 : ℕ) : ℤ) < 0 by omega]; omega
           unfold skipZeroMatch; dsimp only [Equiv.coe_fn_mk]
-          rw [if_neg hz_ne0, hunsk, hsk, hskip_comp]
+          rw [ite_eq_right hz_ne0, hunsk, hsk, hskip_comp]
     have hP_fix : ∀ p ∈ centralPortsZ short, alphaLim hr short (projExt L ω) p = p := by
       intro p hp
       obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hp
       dsimp only [alphaLim, Equiv.coe_fn_mk]
       simp only [Bool.false_eq_true, ite_false]
       have hlt := centralPortPos_lt_cb short i
-      rw [dif_pos ⟨Nat.cast_nonneg _, by omega⟩]
+      rw [dite_eq_left ⟨Nat.cast_nonneg _, by omega⟩]
       congr 1
       have hfix := (centralPerm_fixed_iff hr short hshort ⟨centralPortPos r short i, hlt⟩).mpr ⟨i, rfl⟩
       have hfin : (⟨((centralPortPos r short i : ℤ)).toNat, by omega⟩ : Fin L) = ⟨centralPortPos r short i, hlt⟩ :=
@@ -2705,7 +2703,7 @@ theorem ae_card_inf_gLim_le {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr_par
     Measurable.of_eval (fun p => by
       by_cases hb : p.2
       · simp only [extMap, hb, dite_true]; exact measurable_pi_apply _
-      · simp only [extMap, hb, dite_false]; exact measurable_pi_apply _)
+      · simp only [extMap, hb]; exact measurable_pi_apply _)
   have hB_meas : MeasurableSet B_set := hExt_meas hGood_meas.compl
   have hinter_eq : C_J ∩ projExt L ⁻¹' GoodInfᶜ =
       {ω | (fun p : {p // P p} => ω p.1) ∈ A_set} ∩
@@ -2981,23 +2979,23 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
     intro ω τ hω hmem
     dsimp only [EncCyl] at hmem
     by_cases hv : isValidTau τ
-    · rw [if_pos hv] at hmem
+    · rw [ite_eq_left hv] at hmem
       have hL_ag : ∀ z (hz : z ∈ Finset.Icc τ.1.1 τ.1.2.1), lowerWord ω z = τ.1.2.2 ⟨z, hz⟩ := by
         intro z hz
         have hp : (z, false) ∈ tauSet τ := Finset.mem_union_left _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩)
         have h := mem_cyl_iff.mp hmem (z, false) hp
         change lowerWord ω z = if h' : z ∈ Finset.Icc τ.1.1 τ.1.2.1 then τ.1.2.2 ⟨z, h'⟩ else false at h
-        rwa [dif_pos hz] at h
+        rwa [dite_eq_left hz] at h
       have hU_ag : ∀ z (hz : z ∈ Finset.Icc τ.2.1 τ.2.2.1), upperWord ω z = τ.2.2.2 ⟨z, hz⟩ := by
         intro z hz
         have hp : (z, true) ∈ tauSet τ := Finset.mem_union_right _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩)
         have h := mem_cyl_iff.mp hmem (z, true) hp
         change upperWord ω z = if h' : z ∈ Finset.Icc τ.2.1 τ.2.2.1 then τ.2.2.2 ⟨z, h'⟩ else false at h
-        rwa [dif_pos hz] at h
+        rwa [dite_eq_left hz] at h
       have hcL := hArc_char (lowerWord ω) hω.2.1 τ.1.1 τ.1.2.1 τ.1.2.2 hv.1 hL_ag
       have hcU := hArc_char (upperWord ω) hω.1 τ.2.1 τ.2.2.1 τ.2.2.2 hv.2 hU_ag
       exact ⟨hv, hcL.1, hcL.2, hcU.1, hcU.2⟩
-    · rw [if_neg hv] at hmem; cases hmem
+    · rw [ite_eq_right hv] at hmem; cases hmem
   have hEnc_disj : Pairwise (fun τ₁ τ₂ : TauType => Disjoint (EncCyl τ₁ ∩ goodNoodle) (EncCyl τ₂ ∩ goodNoodle)) := by
     intro τ₁ τ₂ hne
     rw [Set.disjoint_left]
@@ -3027,25 +3025,25 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
       funext ⟨z, hz⟩
       exact (hag1 z hz).symm.trans (hag2 z hz)
     have hL1 : ∀ z (hz : z ∈ Finset.Icc τ₁.1.1 τ₁.1.2.1), lowerWord ω z = τ₁.1.2.2 ⟨z, hz⟩ := by
-      intro z hz; dsimp only [EncCyl] at h1; rw [if_pos hc1.1] at h1
+      intro z hz; dsimp only [EncCyl] at h1; rw [ite_eq_left hc1.1] at h1
       have h := mem_cyl_iff.mp h1 (z, false) (Finset.mem_union_left _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩))
       change lowerWord ω z = if h' : z ∈ Finset.Icc τ₁.1.1 τ₁.1.2.1 then τ₁.1.2.2 ⟨z, h'⟩ else false at h
-      rwa [dif_pos hz] at h
+      rwa [dite_eq_left hz] at h
     have hL2 : ∀ z (hz : z ∈ Finset.Icc τ₂.1.1 τ₂.1.2.1), lowerWord ω z = τ₂.1.2.2 ⟨z, hz⟩ := by
-      intro z hz; dsimp only [EncCyl] at h2; rw [if_pos hc2.1] at h2
+      intro z hz; dsimp only [EncCyl] at h2; rw [ite_eq_left hc2.1] at h2
       have h := mem_cyl_iff.mp h2 (z, false) (Finset.mem_union_left _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩))
       change lowerWord ω z = if h' : z ∈ Finset.Icc τ₂.1.1 τ₂.1.2.1 then τ₂.1.2.2 ⟨z, h'⟩ else false at h
-      rwa [dif_pos hz] at h
+      rwa [dite_eq_left hz] at h
     have hU1 : ∀ z (hz : z ∈ Finset.Icc τ₁.2.1 τ₁.2.2.1), upperWord ω z = τ₁.2.2.2 ⟨z, hz⟩ := by
-      intro z hz; dsimp only [EncCyl] at h1; rw [if_pos hc1.1] at h1
+      intro z hz; dsimp only [EncCyl] at h1; rw [ite_eq_left hc1.1] at h1
       have h := mem_cyl_iff.mp h1 (z, true) (Finset.mem_union_right _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩))
       change upperWord ω z = if h' : z ∈ Finset.Icc τ₁.2.1 τ₁.2.2.1 then τ₁.2.2.2 ⟨z, h'⟩ else false at h
-      rwa [dif_pos hz] at h
+      rwa [dite_eq_left hz] at h
     have hU2 : ∀ z (hz : z ∈ Finset.Icc τ₂.2.1 τ₂.2.2.1), upperWord ω z = τ₂.2.2.2 ⟨z, hz⟩ := by
-      intro z hz; dsimp only [EncCyl] at h2; rw [if_pos hc2.1] at h2
+      intro z hz; dsimp only [EncCyl] at h2; rw [ite_eq_left hc2.1] at h2
       have h := mem_cyl_iff.mp h2 (z, true) (Finset.mem_union_right _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩))
       change upperWord ω z = if h' : z ∈ Finset.Icc τ₂.2.1 τ₂.2.2.1 then τ₂.2.2.2 ⟨z, h'⟩ else false at h
-      rwa [dif_pos hz] at h
+      rwa [dite_eq_left hz] at h
     exact hne (Prod.ext
       (huniq_arc (lowerWord ω) hω.2.1 τ₁.1 τ₂.1 hc1.1.1 hc2.1.1 hc1.2.1 hc2.2.1 hc1.2.2.1 hc2.2.2.1 hL1 hL2)
       (huniq_arc (upperWord ω) hω.1 τ₁.2 τ₂.2 hc1.1.2 hc2.1.2 hc1.2.2.2.1 hc2.2.2.2.1 hc1.2.2.2.2 hc2.2.2.2.2 hU1 hU2))
@@ -3090,19 +3088,19 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
       obtain ⟨aL, haL_min, haL_ag⟩ := hex_min (lowerWord ω) hω.2.1
       obtain ⟨aU, haU_min, haU_ag⟩ := hex_min (upperWord ω) hω.1
       refine ⟨(aL, aU), ?_, hω⟩
-      dsimp only [EncCyl]; rw [if_pos ⟨haL_min, haU_min⟩, mem_cyl_iff]
+      dsimp only [EncCyl]; rw [ite_eq_left ⟨haL_min, haU_min⟩, mem_cyl_iff]
       intro p hp
       rcases Finset.mem_union.mp hp with hpL | hpU
       · obtain ⟨hz, hb⟩ := Finset.mem_product.mp hpL
         rw [Finset.mem_singleton] at hb
         rcases p with ⟨z, b⟩; dsimp only at hz hb; subst hb
         change lowerWord ω z = if h' : z ∈ Finset.Icc aL.1 aL.2.1 then aL.2.2 ⟨z, h'⟩ else false
-        rw [dif_pos hz]; exact haL_ag z hz
+        rw [dite_eq_left hz]; exact haL_ag z hz
       · obtain ⟨hz, hb⟩ := Finset.mem_product.mp hpU
         rw [Finset.mem_singleton] at hb
         rcases p with ⟨z, b⟩; dsimp only at hz hb; subst hb
         change upperWord ω z = if h' : z ∈ Finset.Icc aU.1 aU.2.1 then aU.2.2 ⟨z, h'⟩ else false
-        rw [dif_pos hz]; exact haU_ag z hz
+        rw [dite_eq_left hz]; exact haU_ag z hz
     · rintro ⟨_, _, hω⟩; exact hω
   let GoodTau : Set TauType := {τ | ∃ ω, ω ∈ EncCyl τ ∧ ω ∈ GoodAtRadius R₀}
   have hGoodR_sub : GoodAtRadius R₀ ⊆ ⋃ τ : {τ // τ ∈ GoodTau}, (EncCyl τ.1 ∩ goodNoodle) := by
@@ -3127,7 +3125,7 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
   have h13_lt_14 : ENNReal.ofReal (1 - δ / 3) < ENNReal.ofReal (1 - δ / 4) :=
     (ENNReal.ofReal_lt_ofReal_iff h14_pos).mpr (by linarith)
   have hsup_gt : ENNReal.ofReal (1 - δ / 3) < ⨆ (s : Finset {τ // τ ∈ GoodTau}), ∑ τ ∈ s, noodleMeasure (EncCyl τ.1) := by
-    rw [← ENNReal.tsum_eq_iSup_sum]
+    rw [← tsum_eq_iSup_sum]
     exact lt_of_lt_of_le h13_lt_14 htsum_ge
   obtain ⟨F_sub, hF_sub⟩ := lt_iSup_iff.mp hsup_gt
   set F : Finset TauType := F_sub.image Subtype.val
@@ -3151,7 +3149,7 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
       noodleMeasure (EncCyl τ) = ENNReal.ofReal ((4 : ℝ)⁻¹ ^ cOf τ * (4 : ℝ)⁻¹ ^ dOf τ) := by
     intro τ hτ
     have hc := hEnc_char (ωF τ hτ) τ (hωF_good τ hτ).1 (hωF_cyl τ hτ)
-    have hcyl := hωF_cyl τ hτ; dsimp only [EncCyl] at hcyl; rw [if_pos hc.1] at hcyl
+    have hcyl := hωF_cyl τ hτ; dsimp only [EncCyl] at hcyl; rw [ite_eq_left hc.1] at hcyl
     have hwL_eq : wLOf τ = subword (lowerWord (ωF τ hτ)) τ.1.1 (τ.1.2.1 + 1) := by
       apply List.ext_getElem
       · simp [wLOf, subword]
@@ -3185,7 +3183,7 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
       have hlen : (wUOf τ).length = (τ.2.2.1 + 1 - τ.2.1).toNat := subword_length _ _ _
       dsimp only [dOf]; omega
     have hmeas : noodleMeasure (EncCyl τ) = ENNReal.ofReal ((4 : ℝ)⁻¹ ^ cOf τ * (4 : ℝ)⁻¹ ^ dOf τ) := by
-      dsimp only [EncCyl]; rw [if_pos hc.1, fairProd_cyl]
+      dsimp only [EncCyl]; rw [ite_eq_left hc.1, fairProd_cyl]
       have hdisj : Disjoint (Finset.Icc τ.1.1 τ.1.2.1 ×ˢ ({false} : Finset Bool))
           (Finset.Icc τ.2.1 τ.2.2.1 ×ˢ ({true} : Finset Bool)) := by
         rw [Finset.disjoint_left]; intro p h1 h2
@@ -3468,12 +3466,12 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
         intro z hz1 hz2
         unfold skipInterval
         by_cases hz0 : z < 0
-        · rw [if_pos hz0]
+        · rw [ite_eq_left hz0]
           ext; simp only [Fin.val_add, finOfNat_val]
           rw [embedFin_neg hz0 (by omega), embedFin_neg hz0 (by omega),
               Nat.mod_eq_of_lt (by omega : L < N), Nat.mod_eq_of_lt (by omega)]
           omega
-        · rw [if_neg hz0]
+        · rw [ite_eq_right hz0]
           ext; simp only [Fin.val_add, finOfNat_val]
           rw [embedFin_nonneg (by omega) (by omega), embedFin_nonneg (by omega) (by omega),
               Nat.mod_eq_of_lt (by omega : L < N), Nat.mod_eq_of_lt (by omega)]
@@ -3601,18 +3599,18 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
               exact ⟨hnc.1.le, hnc.2.le⟩
         have hlm_same : lineMatch s₁ z = lineMatch s₂ z :=
           hinj_2b ⟨by omega, by omega⟩ ⟨by omega, by omega⟩ (Fin.ext (e1.symm.trans e2))
-        have hcyl1 := hωF_cyl _ hτ₁; dsimp only [EncCyl] at hcyl1; rw [if_pos hc1.1] at hcyl1
-        have hcyl2 := hωF_cyl _ hτ₂; dsimp only [EncCyl] at hcyl2; rw [if_pos hc2.1] at hcyl2
+        have hcyl1 := hωF_cyl _ hτ₁; dsimp only [EncCyl] at hcyl1; rw [ite_eq_left hc1.1] at hcyl1
+        have hcyl2 := hωF_cyl _ hτ₂; dsimp only [EncCyl] at hcyl2; rw [ite_eq_left hc2.1] at hcyl2
         have hs1 : lowerWord (ωF _ hτ₁) z = f₁ ⟨z, hz⟩ := by
           have h := mem_cyl_iff.mp hcyl1 (z, false)
             (Finset.mem_union_left _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩))
           change lowerWord (ωF _ hτ₁) z = if h' : z ∈ Finset.Icc u₁ v₁ then f₁ ⟨z, h'⟩ else false at h
-          rwa [dif_pos hz] at h
+          rwa [dite_eq_left hz] at h
         have hs2 : lowerWord (ωF _ hτ₂) z = f₂ ⟨z, hz⟩ := by
           have h := mem_cyl_iff.mp hcyl2 (z, false)
             (Finset.mem_union_left _ (Finset.mem_product.mpr ⟨hz, Finset.mem_singleton_self _⟩))
           change lowerWord (ωF _ hτ₂) z = if h' : z ∈ Finset.Icc u₁ v₁ then f₂ ⟨z, h'⟩ else false at h
-          rwa [dif_pos hz] at h
+          rwa [dite_eq_left hz] at h
         have hs_iff : ∀ (s : ℤ → Bool), s ∈ goodLine → (s z = true ↔ z < lineMatch s z) := by
           intro s hs
           constructor
@@ -3682,7 +3680,7 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
         have hv' : (if h' : z ∈ Finset.Icc u₁ v₁ then f₁ ⟨z, h'⟩ else false) =
             (if h' : z ∈ Finset.Icc u₁ v₁ then f₂ ⟨z, h'⟩ else false) := by
           simpa only [hz_eq] using hv
-        simpa only [dif_pos hz] using hv'
+        simpa only [dite_eq_left hz] using hv'
       exact hne (Prod.ext hL_eq hU_eq)
     have hgood_F : ∀ τ ∈ F, FinLower b hb1 τ ×ˢ FinUpper N τ ⊆
         (dyckWords b ×ˢ negUpper N).filter (fun p =>
@@ -3697,7 +3695,7 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
       have hwU_neg : wU ∈ negUpper N := (Finset.mem_filter.mp hmem.2).1
       rw [Finset.mem_filter]
       refine ⟨Finset.mem_product.mpr ⟨hD_dyck, hwU_neg⟩, ?_⟩
-      rw [dif_pos hlen]
+      rw [dite_eq_left hlen]
       set wL_fin := listToCirc (centralBlock r short ++ D) hlen
       set α_fin := annulusAlpha wL_fin wU
       set g_fin := α_fin * siteFlip (Fin N)
@@ -3717,12 +3715,12 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
           dsimp only [α_fin, annulusAlpha, alphaLim, Equiv.coe_fn_mk]
           simp only [Bool.false_eq_true, ite_false]
           by_cases hzJ : 0 ≤ z ∧ z < (L : ℤ)
-          · rw [dif_pos hzJ]; congr 1
+          · rw [dite_eq_left hzJ]; congr 1
             have hemb : embedFin N z = ⟨z.toNat, by omega⟩ := Fin.ext (embedFin_nonneg hzJ.1 (by omega))
             rw [hemb, circMatch_assembled_central hr short hshort D hD'.2 hlen ⟨z.toNat, by omega⟩]
             ext; rw [embedFin_nonneg (Nat.cast_nonneg _) (by have := (centralPerm hr short ⟨z.toNat, by omega⟩).2; omega)]
             simp
-          · rw [dif_neg hzJ]; congr 1
+          · rw [dite_eq_right hzJ]; congr 1
             set n := unskipInterval L z
             have hn_in : τ.1.1 ≤ n ∧ n ≤ τ.1.2.1 := by
               unfold n unskipInterval; split_ifs <;> (have := hc.1.1.1; have := hc.1.1.2.1; omega)
@@ -3743,10 +3741,10 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
           dsimp only [alphaLim, Equiv.coe_fn_mk]
           simp only [Bool.false_eq_true, ite_false]
           by_cases hzJ : 0 ≤ z ∧ z < (L : ℤ)
-          · rw [dif_pos hzJ]; dsimp only
+          · rw [dite_eq_left hzJ]; dsimp only
             have hlt := (centralPerm hr short ⟨z.toNat, by omega⟩).2
             have := hK.2.2.2.2.2.2; omega
-          · rw [dif_neg hzJ]; dsimp only
+          · rw [dite_eq_right hzJ]; dsimp only
             set n := unskipInterval L z
             have hn1 : τ.1.1 < n := by unfold n unskipInterval; split_ifs <;> (have := hc.1.1.1; omega)
             have hn2 : n < τ.1.2.1 := by unfold n unskipInterval; split_ifs <;> (have := hc.1.1.2.1; omega)
@@ -3922,7 +3920,7 @@ theorem fixed_short_good_liminf {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r) (hr
         atTop (𝓝 (∑ τ ∈ S, (4 : ℝ)⁻¹ ^ cOf τ * (4 : ℝ)⁻¹ ^ dOf τ)) := by
       intro S
       induction S using Finset.induction_on with
-      | empty => intro _; simp [tendsto_const_nhds]
+      | empty => intro _; simp
       | insert a s ha ih =>
         intro hsub
         simp_rw [Finset.sum_insert ha]
@@ -4129,7 +4127,7 @@ theorem annulus_prob_gt_tendsto_zero {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r
   have hcase_card : ∀ (i₀ : Fin r) (short : Fin (r - 1) → List Bool), short ∈ boundedShortSet r L₀ →
       (caseImg i₀ short).card = (goodFixed short).card := by
     intro i₀ short hs
-    dsimp only [caseImg]; rw [dif_pos hs]
+    dsimp only [caseImg]; rw [dite_eq_left hs]
     rw [Finset.card_image_of_injective, Finset.card_attach]
     intro p₁ p₂ heq
     have hfst := congrArg Prod.fst heq; have hsnd := congrArg Prod.snd heq
@@ -4149,7 +4147,7 @@ theorem annulus_prob_gt_tendsto_zero {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r
     intro i₀ short x hx
     dsimp only [caseImg] at hx
     by_cases hs : short ∈ boundedShortSet r L₀
-    · rw [dif_pos hs] at hx
+    · rw [dite_eq_left hs] at hx
       obtain ⟨p, _, rfl⟩ := Finset.mem_image.mp hx
       have hp_f := Finset.mem_filter.mp p.2
       have hp_p := Finset.mem_product.mp hp_f.1
@@ -4168,9 +4166,9 @@ theorem annulus_prob_gt_tendsto_zero {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r
       have hth : throughPaths (giantGapEmbed hr hm_gt i₀ short hs p.1.1 hD) (rot p0 p.1.2) ≤ h := by
         unfold giantGapEmbed
         rw [throughPaths_rot]
-        have h2 := hp_f.2; rw [dif_pos hlen] at h2; exact h2
+        have h2 := hp_f.2; rw [dite_eq_left hlen] at h2; exact h2
       exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hmem_L, hmem_U⟩, hth⟩
-    · rw [dif_neg hs] at hx; cases hx
+    · rw [dite_eq_right hs] at hx; cases hx
   have hcase_disj : Set.PairwiseDisjoint
       (↑((Finset.univ : Finset (Fin r)) ×ˢ boundedShortSet r L₀) : Set (Fin r × (Fin (r - 1) → List Bool)))
       (fun c => caseImg c.1 c.2) := by
@@ -4180,7 +4178,7 @@ theorem annulus_prob_gt_tendsto_zero {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r
     have hs₁ : s₁ ∈ boundedShortSet r L₀ := (Finset.mem_product.mp (Finset.mem_coe.mp h₁)).2
     have hs₂ : s₂ ∈ boundedShortSet r L₀ := (Finset.mem_product.mp (Finset.mem_coe.mp h₂)).2
     dsimp only [caseImg] at hx1 hx2
-    rw [dif_pos hs₁] at hx1; rw [dif_pos hs₂] at hx2
+    rw [dite_eq_left hs₁] at hx1; rw [dite_eq_left hs₂] at hx2
     obtain ⟨p₁, _, rfl⟩ := Finset.mem_image.mp hx1
     obtain ⟨p₂, _, heq⟩ := Finset.mem_image.mp hx2
     have hfst := congrArg Prod.fst heq; dsimp only at hfst
@@ -4223,7 +4221,7 @@ theorem annulus_prob_gt_tendsto_zero {ε h r : ℕ} (hε : ε < 2) (hr : 1 ≤ r
       have hsup : max (shortHalfLen short + B_loc short hs) (M_gap short hs) ≤ M₀ := by
         have h1 := Finset.le_sup (f := fun s =>
           if h' : s ∈ boundedShortSet r L₀ then max (shortHalfLen s + B_loc s h') (M_gap s h') else 0) hs
-        rw [dif_pos hs] at h1
+        rw [dite_eq_left hs] at h1
         exact le_trans h1 (le_max_right _ _)
       have hb_ge : B_loc short hs ≤ b := by have := le_max_left (shortHalfLen short + B_loc short hs) (M_gap short hs); omega
       have hm_ge : M_gap short hs ≤ m := by have := le_max_right (shortHalfLen short + B_loc short hs) (M_gap short hs); omega
@@ -4313,11 +4311,11 @@ lemma annulusE_le_choose_add_probGt (N r h j : ℕ) (hr : 1 ≤ r) :
         have hb := (throughPaths_bounds_and_parity hL hp'.2).1
         simpa [hp'.1] using hb
       by_cases hgt : h < throughPaths p.1 p.2
-      · rw [if_pos hgt]
+      · rw [ite_eq_left hgt]
         have hch : Nat.choose (throughPaths p.1 p.2) j ≤ Nat.choose r j := Nat.choose_le_choose j hM_le_r
         have hchR : (Nat.choose (throughPaths p.1 p.2) j : ℝ) ≤ (Nat.choose r j : ℝ) := by exact_mod_cast hch
         linarith [show (0 : ℝ) ≤ (Nat.choose h j : ℝ) by positivity]
-      · rw [if_neg hgt, add_zero]
+      · rw [ite_eq_right hgt, add_zero]
         have hch : Nat.choose (throughPaths p.1 p.2) j ≤ Nat.choose h j := Nat.choose_le_choose j (not_lt.mp hgt)
         exact_mod_cast hch
     have hsum := Finset.sum_le_sum hpt

@@ -805,7 +805,7 @@ Then the number of ports `p ∈ P` whose `g'`-orbit (`g' = α' * β`) is infinit
 And every other port `p ∈ P` has a finite `g'`-orbit, hence is paired with another fixed
 point of `α'` via a finite `g'`-path! -/
 theorem card_infinite_orbit_ports_le_numEnds {V : Type*}
-    (α α' : Equiv.Perm (V × Bool)) (hα : α * α = 1) (hα' : α' * α' = 1)
+    (α α' : Equiv.Perm (V × Bool)) (_hα : α * α = 1) (hα' : α' * α' = 1)
     (J : Finset V) (hagree : ∀ x : V × Bool, x.1 ∉ J → α' x = α x)
     (P : Finset (V × Bool)) (hP_fix : ∀ p ∈ P, α' p = p) :
     ((P.filter (fun p => (gOrbit (α' * siteFlip V) p).Infinite)).card : ℕ∞) ≤

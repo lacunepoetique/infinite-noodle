@@ -355,7 +355,7 @@ theorem parity_comparison_from_D
   have hreal : (Nat.choose m j : ℝ) ≤ (j : ℝ) * (Nat.choose h j : ℝ) := by
     have hmul : c₀ * (Nat.choose m j : ℝ) ≤ c₀ * ((j : ℝ) * (Nat.choose h j : ℝ)) := by
       by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       set d := c₀ * (Nat.choose m j : ℝ) - c₀ * ((j : ℝ) * (Nat.choose h j : ℝ))
       have hd : 0 < d := sub_pos.mpr hlt
       set γ := d / (2 * ((j : ℝ) + 1))

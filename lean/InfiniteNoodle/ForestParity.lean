@@ -409,7 +409,9 @@ theorem forest_unique_active_tree
       apply Finset.sum_congr rfl
       intro e _
       have : g e % 2 < 2 := Nat.mod_lt _ (by decide)
-      by_cases h1 : g e % 2 = 1 <;> simp [h1] <;> omega
+      by_cases h1 : g e % 2 = 1
+      · simp [h1]
+      · simp [h1]; omega
     omega
   have hactive_mod : active.card % 2 = 1 := by
     have hcard_sum :

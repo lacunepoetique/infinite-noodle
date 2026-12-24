@@ -828,7 +828,7 @@ theorem rootedR_eq_sum_diagWeightSum {j N : ℕ} (hj : 1 ≤ j) (hN : 1 ≤ N) (
           fun i : Fin N => expandCirc diag.uU fillU ⟨i.1, h2.symm ▸ i.2⟩),
          (throughLowerPorts diag.uL diag.uU).image (fun p => (pos p.1, false))) := by
       dsimp only [toCfg]
-      rw [dite_cond_eq_true (eq_true ⟨h1, h2⟩)]; rfl
+      rw [dite_eq_left_of_eq_true (eq_true ⟨h1, h2⟩)]; rfl
     set wL : CircWord N := (toCfg x).1.1
     set wU : CircWord N := (toCfg x).1.2
     set U : Finset (Fin N × Bool) := (toCfg x).2
@@ -1328,7 +1328,7 @@ theorem rootedR_eq_sum_diagWeightSum {j N : ℕ} (hj : 1 ≤ j) (hN : 1 ≤ N) (
         Finset.mem_product, Finset.mem_filter, Fintype.mem_piFinset, mem_allWords_iff]
       exact ⟨hg_sum, ⟨fun _ => rfl, hcompatL⟩, ⟨hlen_eq, hcompatU⟩⟩
     · dsimp only [toCfg]
-      rw [dite_cond_eq_true (eq_true ⟨hsumL_N, hsumU_N⟩)]
+      rw [dite_eq_left_of_eq_true (eq_true ⟨hsumL_N, hsumU_N⟩)]
       apply Prod.ext
       · dsimp only
         apply Prod.ext
@@ -1914,7 +1914,9 @@ theorem diag_parity_ineq {j ε k X : ℕ} [NeZero k]
             rw [← Finset.filter_filter, Finset.card_filter]
             apply Finset.sum_congr rfl; intro e _
             have := Nat.mod_lt (g e) (by decide : 0 < 2)
-            by_cases h1 : g e % 2 = 1 <;> simp [h1] <;> omega
+            by_cases h1 : g e % 2 = 1
+            · simp [h1]
+            · simp [h1]; omega
           dsimp only; omega
         · have hv_open : v ∈ opensFinset diag.uU := by
             rcases Finset.mem_union.mp hv with ho | hp
@@ -1939,7 +1941,9 @@ theorem diag_parity_ineq {j ε k X : ℕ} [NeZero k]
             rw [← Finset.filter_filter, Finset.card_filter]
             apply Finset.sum_congr rfl; intro e _
             have := Nat.mod_lt (g e) (by decide : 0 < 2)
-            by_cases h1 : g e % 2 = 1 <;> simp [h1] <;> omega
+            by_cases h1 : g e % 2 = 1
+            · simp [h1]
+            · simp [h1]; omega
           dsimp only; omega
       · rw [hdeg_zero_out v hcomp]
     -- Handshaking on `H` gives `edgeDeg S (rL t) % 2 = edgeDeg S (rU t) % 2`,
@@ -2637,7 +2641,6 @@ theorem diag_parity_ineq {j ε k X : ℕ} [NeZero k]
       rw [hlen_pL', hlen_pU', hprod_int_g']
       dsimp only [C_out, a₀, c₀]; ring
     refine ⟨hEven_mem, ⟨t_star, hrec_g⟩, ?_⟩
-    change (N : ℝ) * diagWeight diag g y ≤ ((k + ∑ e, g' e : ℕ) : ℝ) * diagWeight diag g' y
     rw [hN'_eq, hW_g, hW_g']
     calc (N : ℝ) * (C_out * (AWeight (2 * a₀ + 1) y * AWeight (2 * c₀ + 1) 1 * ∏ i : Fin (d - 1), bWeight (aFn i)))
         = C_out * ((N : ℝ) * (AWeight (2 * a₀ + 1) y * AWeight (2 * c₀ + 1) 1 * ∏ i : Fin (d - 1), bWeight (aFn i))) := by ring

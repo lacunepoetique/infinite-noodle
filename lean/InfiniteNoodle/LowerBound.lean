@@ -472,7 +472,7 @@ lemma ports_and_seam_arcs_spec {N r : ℕ} [NeZero N] {w : CircWord N}
     set i := lastVisit w h
     set j := firstHitNeg w (q + 1 - c)
     have hi := lastVisit_spec (w := w) (h := h) (by rw [hmin_eq]; dsimp [h]; omega)
-      (by rw [hsum]; dsimp [h]; push_cast; omega)
+      (by rw [hsum]; dsimp [h]; omega)
     change circWalk w 0 i.1 = h ∧ w i = true ∧ circWalk w 0 (i.1 + 1) = h + 1 ∧
       ∀ t, i.1 < t → t ≤ N → h < circWalk w 0 t at hi
     have hj := firstHitNeg_spec (w := w) (c := q + 1 - c) (by omega)
@@ -526,7 +526,7 @@ lemma ports_and_seam_arcs_spec {N r : ℕ} [NeZero N] {w : CircWord N}
       have hsp := firstReturnDist_spec hneg hi.2.1
       have hle : firstReturnDist w i ≤ d := by
         have hex := exists_firstReturn hneg hi.2.1
-        have hv : firstReturnDist w i = Nat.find hex := by unfold firstReturnDist; rw [dif_pos hex]
+        have hv : firstReturnDist w i = Nat.find hex := by unfold firstReturnDist; rw [dite_eq_left hex]
         rw [hv]; exact Nat.find_min' hex ⟨hd_pos, hd_lt, hwalk_d⟩
       by_contra hne
       have hpos := hwalk_pos (firstReturnDist w i + 1) (by omega) (by omega)
@@ -772,11 +772,11 @@ lemma flipUpper_spec {N s : ℕ} [NeZero N] {wU : CircWord N}
     dsimp only [wLin, flipUpper]
     by_cases hf : circMatch wU i = i ∧ circWalk wU 0 (i.1 + 1) < -(k : ℤ)
     · have hex := (hflip_iff i).mp hf
-      rw [if_pos hf, if_pos hex]
+      rw [ite_eq_left hf, ite_eq_left hex]
       have hwf : wU i = false := ((circMatch_fixed_iff hneg i).mp hf.1).1
       rw [hwf]; simp [signVal]; ring
     · have hnex : ¬ ∃ m < s - k, i = firstHitNeg wU (k + m + 1) := fun h => hf ((hflip_iff i).mpr h)
-      rw [if_neg hf, if_neg hnex]; ring
+      rw [ite_eq_right hf, ite_eq_right hnex]; ring
   have hwalk_rel : ∀ t ≤ N, circWalk wLin 0 t = circWalk wU 0 t + 2 * (c t : ℤ) := by
     intro t ht
     induction t with
@@ -786,7 +786,7 @@ lemma flipUpper_spec {N s : ℕ} [NeZero N] {wU : CircWord N}
       have h2 := hc_step ⟨t, by omega⟩
       have hc_succ : c (t + 1) = c t + if ∃ m < s - k, (⟨t, by omega⟩ : Fin N) = firstHitNeg wU (k + m + 1) then 1 else 0 := by
         by_cases hex : ∃ m < s - k, (⟨t, by omega⟩ : Fin N) = firstHitNeg wU (k + m + 1)
-        · rw [if_pos hex]
+        · rw [ite_eq_left hex]
           obtain ⟨m₀, hm₀, heq₀⟩ := hex
           have hset : (Finset.range (s - k)).filter (fun m => (firstHitNeg wU (k + m + 1)).1 < t + 1) =
               insert m₀ ((Finset.range (s - k)).filter (fun m => (firstHitNeg wU (k + m + 1)).1 < t)) := by
@@ -813,7 +813,7 @@ lemma flipUpper_spec {N s : ℕ} [NeZero N] {wU : CircWord N}
             simp only [Finset.mem_filter, Finset.mem_range, not_and]
             intro _; have := congrArg Fin.val heq₀; dsimp only at this; omega
           dsimp only [c]; rw [hset, Finset.card_insert_of_notMem hnot]
-        · rw [if_neg hex, add_zero]
+        · rw [ite_eq_right hex, add_zero]
           dsimp only [c]; congr 1; ext m
           simp only [Finset.mem_filter, Finset.mem_range]
           constructor
@@ -865,7 +865,7 @@ lemma flipUpper_spec {N s : ℕ} [NeZero N] {wU : CircWord N}
       rw [Finset.filter_true_of_mem (fun m _ => (firstHitNeg wU (k + m + 1)).2), Finset.card_range]
     have h := hwalk_rel N le_rfl
     rw [circWalk_full, circWalk_full, hsum, hcN] at h
-    push_cast at h; omega
+    omega
   have hmin_Lin : minPref (circToList wLin) = -(k : ℤ) := by
     apply le_antisymm
     · by_cases hk0 : k = 0
@@ -931,7 +931,7 @@ lemma flipUpper_spec {N s : ℕ} [NeZero N] {wU : CircWord N}
       omega
     have hw_eq : wLin (firstHitNeg wU j) = false := by
       dsimp only [wLin, flipUpper]
-      rw [if_neg (by rw [hf.1]; omega)]; exact hf.2.1
+      rw [ite_eq_right (by rw [hf.1]; omega)]; exact hf.2.1
     refine ⟨hw_eq, fun t ht => ?_⟩
     have h1 := hwalk_rel ((firstHitNeg wU j).1 + 1) (firstHitNeg wU j).2
     have h2 := hwalk_rel t (by omega)
@@ -959,11 +959,11 @@ lemma flipUpper_spec {N s : ℕ} [NeZero N] {wU : CircWord N}
       · have := hlv.2.2.2 _ hgt (firstHitNeg wU (k + m + 1)).2.le; omega
     have hw_t : wLin (firstHitNeg wU (k + m + 1)) = true := by
       dsimp only [wLin, flipUpper]
-      rw [if_pos ((hflip_iff _).mpr ⟨m, hm, rfl⟩)]
+      rw [ite_eq_left ((hflip_iff _).mpr ⟨m, hm, rfl⟩)]
     exact ⟨hlv_eq, hw_t, fun t ht1 ht2 => by rw [hH_at]; exact hH_gt t ht1 ht2⟩
   · intro i hne
     dsimp only [wLin, flipUpper]
-    rw [if_neg (fun h => hne h.1)]
+    rw [ite_eq_right (fun h => hne h.1)]
 
 /-- **Step 1 injectivity:** On pairs `(wU, k)` with `circSum wU < 0`, `circMatch wU 0 = 0`, and
 `k ≤ (-circSum wU).toNat`, the map `(wU, k) ↦ flipUpper wU k` is injective! -/
@@ -1012,7 +1012,7 @@ theorem flipUpper_injective {N : ℕ} [NeZero N]
     rw [hf1.2.1, hf2.2.1]
   · have h1 : wU₁ i = flipUpper wU₁ k₁ i := by
       dsimp only [flipUpper]
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨hfix, hlt⟩
       obtain ⟨j, hj1, hjs, rfl⟩ := (hps₁.1 i).mp hfix
       have hf := firstHitNeg_spec (w := wU₁) hj1 (by rw [hmin₁]; omega)
@@ -1022,7 +1022,7 @@ theorem flipUpper_injective {N : ℕ} [NeZero N]
         rwa [show k₁ + (j - k₁ - 1) + 1 = j by omega] at this⟩
     have h2 : wU₂ i = flipUpper wU₂ k₁ i := by
       dsimp only [flipUpper]
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨hfix, hlt⟩
       obtain ⟨j, hj1, hjs, rfl⟩ := (hps₂.1 i).mp hfix
       have hf := firstHitNeg_spec (w := wU₂) hj1 (by rw [hmin₂]; omega)
@@ -1141,7 +1141,7 @@ theorem lowerTransform_spec {N r p l t : ℕ} [NeZero N] {wL : CircWord N}
         have := congrArg Fin.val heq; dsimp only at this; omega
       by_cases hex : ∃ c, 1 ≤ c ∧ c ≤ q + p + l ∧ (⟨u, by omega⟩ : Fin N) = firstHitNeg wL c
       · obtain ⟨c₀, hc1, hcu, heq₀⟩ := hex
-        have hwT : wT ⟨u, by omega⟩ = true := by dsimp only [wT, lowerTransform]; rw [if_pos ⟨c₀, hc1, hcu, heq₀⟩]
+        have hwT : wT ⟨u, by omega⟩ = true := by dsimp only [wT, lowerTransform]; rw [ite_eq_left ⟨c₀, hc1, hcu, heq₀⟩]
         have hwL : wL ⟨u, by omega⟩ = false := by
           rw [heq₀]; exact (firstHitNeg_spec (w := wL) hc1 (by rw [hmin_eq]; push_cast; omega)).2.1
         have hcL_succ : cL (u + 1) = cL u + 1 := by
@@ -1166,9 +1166,9 @@ theorem lowerTransform_spec {N r p l t : ℕ} [NeZero N] {wL : CircWord N}
             simp only [Finset.mem_filter, Finset.mem_Icc, not_and]
             intro _; have := congrArg Fin.val heq₀; dsimp only at this; omega
           dsimp only [cL]; rw [hset, Finset.card_insert_of_notMem hnot]
-        rw [hstep_L, hwT, h1, hstep_w, hwL, hcL_succ]; simp [signVal]; push_cast; ring
+        rw [hstep_L, hwT, h1, hstep_w, hwL, hcL_succ]; simp [signVal]; ring
       · have hwT : wT ⟨u, by omega⟩ = wL ⟨u, by omega⟩ := by
-          dsimp only [wT, lowerTransform]; rw [if_neg hex, if_neg hnot_R]
+          dsimp only [wT, lowerTransform]; rw [ite_eq_right hex, ite_eq_right hnot_R]
         have hcL_eq : cL (u + 1) = cL u := by
           dsimp only [cL]; congr 1; ext c; simp only [Finset.mem_filter, Finset.mem_Icc]
           constructor
@@ -1285,7 +1285,7 @@ theorem lowerTransform_spec {N r p l t : ℕ} [NeZero N] {wL : CircWord N}
           (⟨nL + u, by omega⟩ : Fin N) = lastVisit wL (-((q + r : ℕ) : ℤ) + ((d - 1 : ℕ) : ℤ))
       · obtain ⟨d₀, hd1, hdq, heq₀⟩ := hex
         have hwT : wT ⟨nL + u, by omega⟩ = false := by
-          dsimp only [wT, lowerTransform]; rw [if_neg hnot_L, if_pos ⟨d₀, hd1, hdq, heq₀⟩]
+          dsimp only [wT, lowerTransform]; rw [ite_eq_right hnot_L, ite_eq_left ⟨d₀, hd1, hdq, heq₀⟩]
         have hwL : wL ⟨nL + u, by omega⟩ = true := by
           rw [heq₀]; exact (lastVisit_spec (w := wL) (by rw [hmin_eq]; omega) (by rw [hsum]; push_cast; omega)).2.1
         have hcR_succ : cR (u + 1) = cR u + 1 := by
@@ -1319,9 +1319,9 @@ theorem lowerTransform_spec {N r p l t : ℕ} [NeZero N] {wL : CircWord N}
             simp only [Finset.mem_filter, Finset.mem_Icc, not_and]
             intro _; have := congrArg Fin.val heq₀; dsimp only at this; omega
           dsimp only [cR]; rw [hset, Finset.card_insert_of_notMem hnot]
-        rw [hstep_R, hwT, h1, hstep_w, hwL, hcR_succ]; simp [signVal]; push_cast; ring
+        rw [hstep_R, hwT, h1, hstep_w, hwL, hcR_succ]; simp [signVal]; ring
       · have hwT : wT ⟨nL + u, by omega⟩ = wL ⟨nL + u, by omega⟩ := by
-          dsimp only [wT, lowerTransform]; rw [if_neg hnot_L, if_neg hex]
+          dsimp only [wT, lowerTransform]; rw [ite_eq_right hnot_L, ite_eq_right hex]
         have hcR_eq : cR (u + 1) = cR u := by
           dsimp only [cR]; congr 1; ext d; simp only [Finset.mem_filter, Finset.mem_Icc]
           constructor
@@ -1522,7 +1522,7 @@ theorem lowerTransform_injective {N r p l t : ℕ} [NeZero N] {wL₁ wL₂ : Cir
         exact h2 ⟨d, hd1, hq.symm ▸ hdq, (hlv_eq d hd1 (hq.symm ▸ hdq)).symm⟩
       have heqi := congrFun hwT_eq i
       dsimp only [lowerTransform] at heqi
-      rw [if_neg h1, if_neg h2, if_neg h1', if_neg h2'] at heqi
+      rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h1', ite_eq_right h2'] at heqi
       exact heqi
 
 /-- Concatenation `Lw ++ wI ++ Rw` is Dyck whenever `minPref wI = -l` and `wordSum wI = t - l`! -/
@@ -1556,7 +1556,7 @@ lemma endsAtMin_neg_reverse {Lw : List Bool} {K : ℕ}
   have hrev_sum : ∀ w : List Bool, wordSum w.reverse = wordSum w := by
     intro w; induction w with
     | nil => rfl
-    | cons a tl ih => simp [wordSum, wordSum_append, ih]; ring
+    | cons a tl ih => simp [wordSum]; ring
   have htot : wordSum (negWord Lw.reverse) = -(K : ℤ) := by
     rw [wordSum_negWord, hrev_sum, hsum]
   refine ⟨htot, fun u hu => ?_⟩
@@ -1596,7 +1596,7 @@ lemma posExt_mem_sdiff {a b : ℤ} (hab : a ≤ b) {N nL : ℕ} (hnL : nL ≤ N)
   simp only [Finset.mem_sdiff, Finset.mem_Icc, posExt]
   split_ifs <;> omega
 
-lemma exists_posExt_of_mem_sdiff {a b : ℤ} (hab : a ≤ b) {N nL : ℕ} (hnL : nL ≤ N)
+lemma exists_posExt_of_mem_sdiff {a b : ℤ} (_hab : a ≤ b) {N nL : ℕ} (hnL : nL ≤ N)
     {z : ℤ} (hz : z ∈ Finset.Icc (a - (nL : ℤ)) (b + ((N - nL : ℕ) : ℤ)) \ Finset.Icc a b) :
     ∃ x : Fin N, posExt a b nL x = z := by
   simp only [Finset.mem_sdiff, Finset.mem_Icc] at hz
@@ -1753,7 +1753,7 @@ lemma insertCyl_eq_cyl_and_measure {a b : ℤ} (hab : a ≤ b) {r p l N : ℕ} [
       have hex : ∃ y : Fin N, posExt a b nL y = posExt a b nL x := ⟨x, rfl⟩
       have hch : Classical.choose hex = x := posExt_injective a b hab nL (Classical.choose_spec hex)
       dsimp only [pat, emb]
-      rw [dif_pos hex, hch]
+      rw [dite_eq_left hex, hch]
       cases side
       · simp only [Bool.false_eq_true, ite_false]; exact (h x (hnotI x)).1
       · simp only [ite_true]; exact (h x (hnotI x)).2
@@ -1763,7 +1763,7 @@ lemma insertCyl_eq_cyl_and_measure {a b : ℤ} (hab : a ≤ b) {r p l N : ℕ} [
       have hex : ∃ y : Fin N, posExt a b nL y = posExt a b nL x := ⟨x, rfl⟩
       have hch : Classical.choose hex = x := posExt_injective a b hab nL (Classical.choose_spec hex)
       dsimp only [pat, emb] at hF hT
-      rw [dif_pos hex, hch] at hF hT
+      rw [dite_eq_left hex, hch] at hF hT
       simpa using And.intro hF hT
   rw [hcyl_eq]
   refine ⟨measurableSet_cyl S pat, ?_⟩
@@ -1775,7 +1775,7 @@ lemma insertCyl_eq_cyl_and_measure {a b : ℤ} (hab : a ≤ b) {r p l N : ℕ} [
 /-- **`Lemma 5.3` (Deterministic through-path lower bound `b(I) ≤ M`):**
 For every good completion `ω_ext ∈ insertCyl a b r p l wL wU k`, the infinite noodle
 `ω := plugI (Finset.Icc a b) patL patU ω_ext` satisfies `bInf ε (Finset.Icc a b) ω ≤ throughPaths wL wU`! -/
-theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
+theorem lemma_5_3 {ε : ℕ} (_hε : ε < 2)
     {a b : ℤ} (ha : a ≤ 0) (hb : 0 ≤ b)
     {patL patU : ℤ → Bool} (hpatU_dyck : isDyck (subword patU a (b + 1)))
     {r p l t : ℕ} (hp : 1 ≤ p) (hr_eq : r = 2 * p + l + t)
@@ -1812,9 +1812,9 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
   have hL_on_I : ∀ z ∈ I, lowerWord ω z = patL z := by
     intro z hz; simp [lowerWord, ω, plugI, hz]
   have hU_on_ext : ∀ x : Fin N, upperWord ω (posExt a b nL x) = flipUpper wU k x := by
-    intro x; simp only [upperWord, ω, plugI, dif_neg (hnotI x)]; exact (hmem x (hnotI x)).2
+    intro x; simp only [upperWord, ω, plugI, dite_eq_right (hnotI x)]; exact (hmem x (hnotI x)).2
   have hL_on_ext : ∀ x : Fin N, lowerWord ω (posExt a b nL x) = lowerTransform wL r p l x := by
-    intro x; simp only [lowerWord, ω, plugI, dif_neg (hnotI x)]; exact (hmem x (hnotI x)).1
+    intro x; simp only [lowerWord, ω, plugI, dite_eq_right (hnotI x)]; exact (hmem x (hnotI x)).1
   -- (A) UPPER LAYER MATCHING PROPERTIES ON `I` AND `Jbig \ I`:
   have hU_dyck_ω : isDyck (subword (upperWord ω) a (b + 1)) := by
     have heq : subword (upperWord ω) a (b + 1) = subword patU a (b + 1) := by
@@ -2070,8 +2070,8 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
     · simp only [h0, ite_false]
       unfold skipZeroMatch; dsimp only [Equiv.coe_fn_mk]
       by_cases hz0 : z = 0
-      · rw [if_pos hz0]; exact hI_sub_J (Finset.mem_Icc.mpr ⟨ha, hb⟩)
-      · rw [if_neg hz0]
+      · rw [ite_eq_left hz0]; exact hI_sub_J (Finset.mem_Icc.mpr ⟨ha, hb⟩)
+      · rw [ite_eq_right hz0]
         have hu1 : a - (nL : ℤ) ≤ unskipZero z := by unfold unskipZero; split_ifs <;> omega
         have hu2 : unskipZero z ≤ bL + ((N - nL : ℕ) : ℤ) := by
           unfold unskipZero bL bLower; simp only [h0, ite_false]; split_ifs <;> omega
@@ -2107,7 +2107,7 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
         have hcy : skipZeroMap (posExt a bL nL y) = posExt a b nL y := by
           simpa [coordL, h0] using coordL_posExt (ε := ε) ha hb y
         unfold skipZeroMatch; dsimp only [Equiv.coe_fn_mk]
-        rw [if_neg hne0, ← hcx, unskipZero_skipZeroMap, ← hsL, hlm, hcy]
+        rw [ite_eq_right hne0, ← hcx, unskipZero_skipZeroMap, ← hsL, hlm, hcy]
     -- Helper: walk prefix sums along `sLower ε ω` from `a - nL`!
     have hwalk_big : ∀ u ≤ (bL + 1 + ((N - nL : ℕ) : ℤ) - (a - (nL : ℤ))).toNat,
         walkFwd (sLower ε ω) (a - (nL : ℤ)) u =
@@ -2128,19 +2128,19 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
         have hRz := hspL.2.2.2.2 d hd1 hdq
         have hz_ge_nL : nL ≤ z.1 := hRz.1
         have hj_lt_z : posExt a bL nL j < posExt a bL nL z := by
-          unfold posExt; simp only [hLj.1, ite_true, show ¬ z.1 < nL by omega, ite_false]; omega
+          unfold posExt; simp only [show ¬ z.1 < nL by omega, ite_false]; split_ifs <;> omega
         -- Prove `lineMatch (sLower ε ω) (posExt a bL nL j) = posExt a bL nL z` via `lineMatch_eq_iff_of_lt`!
         have hlm_jz : lineMatch (sLower ε ω) (posExt a bL nL j) = posExt a bL nL z := by
           rw [lineMatch_eq_iff_of_lt (sLower_goodLine (ε := ε) hgood) hj_lt_z]
           have hsj : sLower ε ω (posExt a bL nL j) = true := by
             dsimp only [sLower]; rw [coordL_posExt ha hb, hL_on_ext]
-            dsimp only [lowerTransform]; rw [if_pos ⟨q + 1 - d, by omega, by omega, rfl⟩]
+            dsimp only [lowerTransform]; rw [ite_eq_left ⟨q + 1 - d, by omega, by omega, rfl⟩]
           have hsz : sLower ε ω (posExt a bL nL z) = false := by
             dsimp only [sLower]; rw [coordL_posExt ha hb, hL_on_ext]
             have hnotL : ¬ ∃ c, 1 ≤ c ∧ c ≤ q + p + l ∧ z = firstHitNeg wL c := by
               rintro ⟨c, hc1, hcu, heq⟩
               have h1 := (hspL.2.2.2.1 c hc1 hcu).1; rw [← heq] at h1; omega
-            dsimp only [lowerTransform]; rw [if_neg hnotL, if_pos ⟨d, hd1, hdq, rfl⟩]
+            dsimp only [lowerTransform]; rw [ite_eq_right hnotL, ite_eq_left ⟨d, hd1, hdq, rfl⟩]
           refine ⟨hsj, hsz, ?_⟩
           -- Compute prefix sums relative to `posExt j + 1` via `hwalk_big`:
           -- At `u_j = j.1`, `H_big(j.1) = q - d`; at `u_j + 1`, `H_big(j.1 + 1) = q - d + 1`!
@@ -2235,7 +2235,7 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
             rintro ⟨c, hc1, hcu, rfl⟩; exact hns.2.2.2.1 c hc1 (by omega) ⟨hz1, hz2⟩
           have hnot2 : ¬ ∃ d, 1 ≤ d ∧ d ≤ q ∧ z = lastVisit wL (-((q + r : ℕ) : ℤ) + ((d - 1 : ℕ) : ℤ)) := by
             rintro ⟨d, hd1, hdq, rfl⟩; exact hns.2.2.2.2 d hd1 hdq ⟨hz1, hz2⟩
-          dsimp only [lowerTransform]; rw [if_neg hnot1, if_neg hnot2]
+          dsimp only [lowerTransform]; rw [ite_eq_right hnot1, ite_eq_right hnot2]
         have hpos_diff : posExt a bL nL y - posExt a bL nL x = (y.1 : ℤ) - (x.1 : ℤ) := by
           unfold posExt; rcases hsame_side with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · simp only [h1, h2, ite_true]; ring
@@ -2309,12 +2309,12 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
         cases hside : x_exit.2
         · exfalso
           have h1 : (g ^ 1) x_exit = (lineMatch (upperWord ω) x_exit.1, true) := by
-            simp [g, gInf, α, alphaInf, β, siteFlip, hside]
+            simp [g, gInf, alphaInf, siteFlip, hside]
           rw [h1] at hnotI1
           exact hnotI1 (hU_I_closed x_exit.1 hx_spec.2.1)
         · rfl
       have hg1_eq : (g ^ 1) x_exit = α (x_exit.1, false) := by
-        simp [g, gInf, α, β, siteFlip, hx_true]
+        simp [g, gInf, α, siteFlip, hx_true]
       have hg1_inJ : ((g ^ 1) x_exit).1 ∈ Jbig := by
         rw [hg1_eq]; exact hL_J_closed x_exit.1 (hI_sub_J hx_spec.2.1)
       have hg1_snd : ((g ^ 1) x_exit).2 = false := by
@@ -2494,10 +2494,10 @@ theorem lemma_5_3 {ε : ℕ} (hε : ε < 2)
   let f : Set (ℤ × Bool) → Fin N × Bool := fun O =>
     if hO : O ∈ infOrbitsMeeting g I then φ O hO else (0, false)
   have hf_maps : Set.MapsTo f (infOrbitsMeeting g I) (throughLowerPorts wL wU : Set (Fin N × Bool)) := by
-    intro O hO; simp only [f, dif_pos hO, Finset.mem_coe]; exact hφ_mem O hO
+    intro O hO; simp only [f, dite_eq_left hO, Finset.mem_coe]; exact hφ_mem O hO
   have hf_inj : Set.InjOn f (infOrbitsMeeting g I) := by
     intro O₁ hO₁ O₂ hO₂ heq
-    simp only [f, dif_pos hO₁, dif_pos hO₂] at heq
+    simp only [f, dite_eq_left hO₁, dite_eq_left hO₂] at heq
     exact hφ_inj O₁ hO₁ O₂ hO₂ heq
   exact Set.encard_le_encard_of_injOn hf_maps hf_inj
 
@@ -2825,7 +2825,7 @@ theorem annulusNuLt_le_discarded_add_retained
               rw [← wordSum_circToList, circToList_listToCirc]; exact hl.2
           rw [hbij1, hbij2]
           have hpos_den : (0 : ℝ) < (((allWords N).filter (fun l => wordSum l = -(r : ℤ))).card : ℝ) := by
-            rw [card_words_with_neg_sum, if_pos hadm]; exact Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+            rw [card_words_with_neg_sum, ite_eq_left hadm]; exact Nat.cast_pos.mpr (Nat.choose_pos (by omega))
           have hbr := bridge_hit_below_prob_le_exp (a := Q + 1) hN1 hr hrN hpar
           have hexp := exp_neg_sq_div_le_exp_neg_K_sq hN1 hNX hK
           exact (div_le_iff₀ hpos_den).mp (hbr.trans hexp)
@@ -2921,7 +2921,7 @@ theorem annulusNuLt_le_discarded_add_retained
 
 /-- Elementary `ℝ≥0∞` Cauchy–Schwarz inequality for `1_A * f` when `∫⁻ f² ≤ 36` and `μ A ≤ ofReal η`. -/
 lemma lintegral_indicator_mul_le_six_sqrt {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {A : Set Ω} (hA : MeasurableSet A) {f : Ω → ℝ≥0∞} (hf : Measurable f)
+    {A : Set Ω} (hA : MeasurableSet A) {f : Ω → ℝ≥0∞} (_hf : Measurable f)
     {η : ℝ} (hη : 0 < η) (hμA : μ A ≤ ENNReal.ofReal η)
     (hf2 : (∫⁻ ω, f ω ^ 2 ∂μ) ≤ 36) :
     (∫⁻ ω, A.indicator 1 ω * f ω ∂μ) ≤ ENNReal.ofReal (6 * Real.sqrt η) := by
@@ -3082,8 +3082,8 @@ theorem proposition_5_1 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
       have hplug_eq : plugI I patL patU (fun q => ω q.1) = ω := by
         funext ⟨z, side⟩; dsimp only [plugI]
         by_cases hz : z ∈ I
-        · rw [dif_pos hz]; exact (mem_cyl_iff.mp hωC (z, side) (Finset.mem_product.mpr ⟨hz, Finset.mem_univ _⟩)).symm
-        · rw [dif_neg hz]
+        · rw [dite_eq_left hz]; exact (mem_cyl_iff.mp hωC (z, side) (Finset.mem_product.mpr ⟨hz, Finset.mem_univ _⟩)).symm
+        · rw [dite_eq_right hz]
       rw [hplug_eq]
     dsimp only at hC_lt
     rw [hset_eq, hsplit_cyl A_ext hA_meas] at hC_lt
@@ -3098,8 +3098,8 @@ theorem proposition_5_1 {ε m : ℕ} (hε : ε < 2) (hm : 1 ≤ m)
       have hplug_eq : plugI I patL patU (fun q => ω q.1) = ω := by
         funext ⟨z, side⟩; dsimp only [plugI]
         by_cases hz : z ∈ I
-        · rw [dif_pos hz]; exact (mem_cyl_iff.mp hωC (z, side) (Finset.mem_product.mpr ⟨hz, Finset.mem_univ _⟩)).symm
-        · rw [dif_neg hz]
+        · rw [dite_eq_left hz]; exact (mem_cyl_iff.mp hωC (z, side) (Finset.mem_product.mpr ⟨hz, Finset.mem_univ _⟩)).symm
+        · rw [dite_eq_right hz]
       rw [hplug_eq]
     have hzero : noodleMeasure (goodNoodleᶜ ∩ C) = 0 := by
       have hcompl : noodleMeasure goodNoodleᶜ = 0 := by
