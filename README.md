@@ -2,7 +2,7 @@
 
 Companion formalization and verification code for *Absence of infinite paths in the infinite noodle* by Oussama Ouanane and Andry Rafaralahy.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25391140.svg)](https://doi.org/10.5281/zenodo.25391140)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25391139.svg)](https://doi.org/10.5281/zenodo.25391139)
 
 ## Contents
 
